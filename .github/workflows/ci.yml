@@ -25,7 +25,7 @@ jobs:
           docker run --rm --network none -v "$PWD:/repo:ro" \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
             "$GITLEAKS_IMAGE" git --redact=100 --no-banner /repo
-      - uses: actions/setup-node@949feb2413d645879d4cd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24.22.3'
           cache: npm

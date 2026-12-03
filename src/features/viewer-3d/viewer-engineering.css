@@ -1,0 +1,530 @@
+.app[data-workspace='true'] .header-inner {
+  width: calc(100% - clamp(2rem, 4vw, 4rem));
+  min-height: 3.65rem;
+}
+
+.home-page.cad-workspace,
+.explorer-page:has(.viewer-engineering) {
+  width: calc(100% - clamp(1rem, 3vw, 3rem));
+  padding-block: 0.8rem 1.65rem;
+}
+
+.cad-workspace .cad-library-header {
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.cad-workspace .cad-library-header h1 {
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+}
+.cad-workspace .cad-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.cad-workspace .cad-toolbar select {
+  min-width: min(11rem, 55vw);
+  min-height: 2.65rem;
+}
+
+.viewer-layout.viewer-engineering {
+  --viewport-height: clamp(29rem, calc(100svh - 17rem), 65rem);
+  --workbench-surface: #eef2f6;
+  --workbench-center: #f6f8fa;
+  --workbench-edge: #e4ebf2;
+  display: grid;
+  grid-template-areas: 'top top top' 'parts scene info';
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) clamp(
+      15rem,
+      20vw,
+      18rem
+    );
+  gap: 0;
+  align-items: stretch;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--workbench-surface);
+}
+
+[data-theme='dark'] .viewer-engineering {
+  --workbench-surface: #111923;
+  --workbench-center: #1b2734;
+  --workbench-edge: #0c121b;
+}
+
+.viewer-layout.viewer-engineering[data-panel='closed'] {
+  grid-template-areas: 'top top' 'scene info';
+  grid-template-columns: minmax(0, 1fr) clamp(15rem, 20vw, 18rem);
+}
+
+.viewer-engineering [hidden] {
+  display: none;
+}
+
+.explorer-library-link {
+  margin-top: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.viewer-topbar {
+  grid-area: top;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0.55rem 0.55rem 0 0;
+}
+
+.viewer-topbar button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  min-height: 2.75rem;
+  color: var(--foreground-muted);
+  border-radius: var(--radius-control);
+  font-size: 0.82rem;
+}
+
+.viewer-topbar button:hover,
+.viewer-topbar button[aria-expanded='true'] {
+  background: var(--selected);
+  color: var(--primary);
+}
+
+.viewer-engineering .viewer-card {
+  grid-area: scene;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.viewer-engineering .viewer-stage {
+  height: var(--viewport-height);
+  border: 0;
+  background: radial-gradient(
+    ellipse at 49% 42%,
+    var(--workbench-center),
+    var(--workbench-edge) 82%
+  );
+}
+
+.viewer-engineering .viewer-grid {
+  inset: 54% 0 0;
+  opacity: 0.6;
+  background-size: 3rem 3rem;
+  mask-image: radial-gradient(ellipse at 49% 66%, black, transparent 77%);
+}
+
+.viewer-engineering .viewer-canvas {
+  inset-inline-end: 3.9rem;
+}
+
+.viewer-canvas[data-navigation='pan'] {
+  cursor: move;
+}
+
+.viewer-engineering .viewer-controls {
+  right: 0.55rem;
+  gap: 0.18rem;
+  padding: 0.24rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+
+.viewer-engineering .viewer-controls button,
+.viewer-camera-picker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--foreground-muted);
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-control);
+}
+
+.viewer-engineering .viewer-controls button[aria-pressed='true'],
+.viewer-camera-picker:hover,
+.viewer-camera-picker:focus-within {
+  background: var(--selected);
+  color: var(--primary);
+}
+
+.viewer-camera-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  appearance: none;
+  color: transparent;
+  background: transparent;
+  border-radius: inherit;
+}
+
+.viewer-camera-picker option {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.viewer-engineering .stage-hint {
+  bottom: 0.55rem;
+  left: 0.65rem;
+  transform: none;
+  max-width: calc(100% - 5rem);
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+
+.viewer-mode-dock {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem 0.55rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.viewer-modes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(100%, 29rem);
+  gap: 0.2rem;
+}
+
+.viewer-modes button {
+  display: grid;
+  gap: 0.25rem;
+  place-items: center;
+  min-height: 3.15rem;
+  min-width: 0;
+  padding: 0.3rem 0.16rem;
+  border-radius: var(--radius-control);
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.viewer-modes button[aria-pressed='true'],
+.viewer-modes button:hover,
+.viewer-modes button:focus-visible {
+  background: var(--selected);
+  color: var(--primary);
+}
+
+.viewer-modes button[aria-disabled='true'] svg {
+  opacity: 0.62;
+}
+
+.viewer-mode-note {
+  font-size: 0.72rem;
+  color: var(--foreground-muted);
+  text-align: center;
+}
+.viewer-mode-note:empty {
+  display: none;
+}
+
+.viewer-engineering .component-panel {
+  grid-area: parts;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  border-inline-end: 1px solid var(--border);
+  max-height: calc(var(--viewport-height) + 4.2rem);
+  overflow: auto;
+  background: var(--surface);
+}
+
+.viewer-engineering .component-panel h3 {
+  padding: 0.75rem 0.7rem 0.45rem;
+  font-size: 0.825rem;
+}
+
+.viewer-engineering .component-panel ul {
+  overflow: visible;
+  max-height: none;
+  padding-inline: 0.45rem;
+}
+
+.viewer-engineering .component-panel button span {
+  min-width: 0;
+}
+
+.viewer-engineering .component-panel button svg {
+  flex: 0 0 auto;
+}
+
+.viewer-engineering .component-panel button small {
+  margin-inline-start: auto;
+  font-size: 0.65rem;
+  white-space: normal;
+  color: var(--foreground-muted);
+}
+
+.viewer-engineering .cad-provenance {
+  margin-top: 0;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.viewer-engineering .cad-component-help {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.79rem;
+}
+
+.viewer-inspection {
+  grid-area: info;
+  min-width: 0;
+  max-height: calc(var(--viewport-height) + 4.2rem);
+  border-inline-start: 1px solid var(--border);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+.inspection-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.inspection-header h3 {
+  margin: 0;
+  font-size: 0.825rem;
+}
+
+.inspection-header button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
+  text-align: start;
+}
+
+.viewer-inspection[data-open='true'] .inspection-header svg {
+  rotate: 180deg;
+}
+
+.inspection-title {
+  padding: 0.75rem 0.85rem 0;
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.inspection-details {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem 0.85rem;
+  font-size: 0.81rem;
+  line-height: 1.45;
+}
+
+.inspection-details dl,
+.inspection-details p {
+  margin: 0;
+}
+
+.inspection-details dl,
+.inspection-references {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.inspection-details dt,
+.inspection-muted,
+.inspection-classification {
+  color: var(--foreground-muted);
+}
+
+.inspection-details dd {
+  margin: 0.1rem 0 0;
+}
+
+.inspection-references h4 {
+  font-size: inherit;
+  margin: 0;
+}
+
+.viewer-topbar .viewer-clear {
+  margin-inline-start: auto;
+}
+
+.viewer-info a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.viewer-toolbar button,
+.viewer-restore {
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 0.35rem 0.55rem;
+  background: var(--surface);
+}
+
+.viewer-toolbar button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--primary);
+}
+
+.viewer-toolbar button:disabled {
+  opacity: 0.6;
+}
+
+.viewer-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.viewer-range input {
+  width: min(9rem, 42vw);
+  accent-color: var(--primary);
+}
+
+.viewer-engineering .viewer-part-tools button,
+.viewer-engineering .component-panel .viewer-restore {
+  width: auto;
+}
+
+.viewer-engineering .component-panel .viewer-restore {
+  margin: 0 0.75rem 0.55rem;
+}
+
+.viewer-engineering .viewer-group > span {
+  display: block;
+  color: var(--foreground-muted);
+  font-size: 0.765rem;
+  font-weight: 600;
+  margin-block: 0.5rem 0.25rem;
+}
+.viewer-engineering .viewer-group > ul {
+  border-inline-start: 1px solid var(--border);
+}
+
+.viewer-engineering:fullscreen {
+  --viewport-height: calc(100dvh - 8.5rem);
+  align-content: start;
+  overflow: auto;
+  border-radius: 0;
+}
+
+.viewer-touch-hint {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .viewer-mouse-hint {
+    display: none;
+  }
+  .viewer-touch-hint {
+    display: inline;
+  }
+}
+
+@media (max-width: 1100px) {
+  .viewer-layout.viewer-engineering {
+    grid-template-areas: 'top top' 'parts scene' 'info info';
+    grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr);
+  }
+  .viewer-layout.viewer-engineering[data-panel='closed'] {
+    grid-template-areas: 'top' 'scene' 'info';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewer-inspection {
+    max-height: 24rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 900px) {
+  .viewer-layout.viewer-engineering {
+    --viewport-height: clamp(27rem, calc(100svh - 18.75rem), 60rem);
+  }
+}
+
+@media (max-width: 680px) {
+  .cad-workspace .cad-toolbar label {
+    gap: 0.35rem;
+    font-size: 0.77rem;
+  }
+  .cad-workspace .cad-toolbar select {
+    min-width: 0;
+    max-width: 55vw;
+  }
+  .viewer-layout.viewer-engineering {
+    --viewport-height: clamp(25rem, calc(100svh - 20.5rem), 39rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'scene' 'info' 'parts';
+  }
+  .viewer-engineering .component-panel {
+    max-height: 25rem;
+    border-top: 1px solid var(--border);
+    border-inline-end: 0;
+  }
+  .viewer-engineering .viewer-canvas {
+    inset-inline-end: 3rem;
+  }
+  .viewer-engineering .viewer-controls {
+    right: 0.18rem;
+    gap: 0.08rem;
+    padding: 0.08rem;
+  }
+  .viewer-topbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline-end: 3rem;
+    padding-inline: 0.2rem;
+    border-start-end-radius: 0;
+  }
+  .viewer-topbar .viewer-clear {
+    margin-inline-start: 0;
+  }
+  .viewer-topbar button {
+    min-width: 0;
+    line-height: 1.15;
+    padding-inline: 0.38rem;
+    text-align: left;
+    font-size: 0.75rem;
+  }
+  .viewer-topbar button svg {
+    flex: 0 0 auto;
+  }
+  .viewer-modes button {
+    font-size: clamp(0.625rem, 2.65vw, 0.735rem);
+    letter-spacing: -0.015em;
+    padding-inline: 0.1rem;
+  }
+}

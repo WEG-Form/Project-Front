@@ -1,0 +1,169 @@
+{
+  "id": "w22-educational",
+  "name": "W22",
+  "classification": "EDUCATIONAL",
+  "revision": "2",
+  "glbSha256": "a0147bcb1c1427f3071afa4d2be7da0eff38ed1bfb4c9125fe9cdb725e36675f",
+  "bytes": 2646760,
+  "triangles": 63872,
+  "meshes": 36,
+  "components": [
+    {
+      "id": "housing",
+      "sourcePath": "0.0",
+      "name": "housing",
+      "spread": [0, 0, 0],
+      "concept": "w22-housing",
+      "materials": ["paint", "rim"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "stator",
+      "sourcePath": "0.1",
+      "name": "stator",
+      "spread": [0.1, 2.3, 0],
+      "concept": "w22-wound-stator",
+      "materials": ["core", "steel", "copper"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rotor",
+      "sourcePath": "0.2",
+      "name": "rotor",
+      "spread": [0.1, 0.25, 2.45],
+      "concept": "w22-rotor",
+      "materials": ["core", "cage", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "sourcePath": "0.3",
+      "name": "shaft",
+      "spread": [0, -0.4, 3.87],
+      "concept": null,
+      "materials": ["polished", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-bearing",
+      "sourcePath": "0.4",
+      "name": "front-bearing",
+      "spread": [-1.88, 0.22, 1.4],
+      "concept": "w22-front-bearing",
+      "materials": ["steel", "seal", "polished"],
+      "originalTransform": {
+        "position": [-1.16, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rear-bearing",
+      "sourcePath": "0.5",
+      "name": "rear-bearing",
+      "spread": [1.82, -0.54, 1.55],
+      "concept": "w22-rear-bearing",
+      "materials": ["steel", "seal", "polished"],
+      "originalTransform": {
+        "position": [1.16, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-cover",
+      "sourcePath": "0.6",
+      "name": "front-cover",
+      "spread": [-2.25, 0, 0],
+      "concept": "w22-front-cover",
+      "materials": ["paint", "rim", "seal", "steel"],
+      "originalTransform": {
+        "position": [-1.41, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rear-cover",
+      "sourcePath": "0.7",
+      "name": "rear-cover",
+      "spread": [1.62, 0, 0],
+      "concept": "w22-rear-cover",
+      "materials": ["paint", "rim", "seal", "steel"],
+      "originalTransform": {
+        "position": [1.39, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "fan",
+      "sourcePath": "0.8",
+      "name": "fan",
+      "spread": [2.47, 0.22, 0.21],
+      "concept": "w22-fan",
+      "materials": ["polymer"],
+      "originalTransform": {
+        "position": [1.66, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "fan-cover",
+      "sourcePath": "0.9",
+      "name": "fan-cover",
+      "spread": [3.25, 0, 0],
+      "concept": "w22-fan-cover",
+      "materials": ["paint", "rim", "steel"],
+      "originalTransform": {
+        "position": [1.83, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "sourcePath": "0.10",
+      "name": "terminal-box",
+      "spread": [2, 1.48, 0.24],
+      "concept": "w22-terminal-box",
+      "materials": ["paint", "rim", "polymer", "seal", "brass"],
+      "originalTransform": {
+        "position": [-0.18, 1.18, 0.1],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-lid",
+      "sourcePath": "0.11",
+      "name": "terminal-lid",
+      "spread": [2.05, 1.94, 0.24],
+      "concept": "w22-terminal-box",
+      "materials": ["seal", "paint", "steel"],
+      "originalTransform": {
+        "position": [-0.18, 1.48, 0.1],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

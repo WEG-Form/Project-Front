@@ -1,0 +1,74 @@
+[
+  {
+    "id": "od5-b3",
+    "name": "OD5 B3",
+    "family": "O.5",
+    "mounting": "B3",
+    "catalogUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/O.5.html",
+    "downloadUrl": "https://www.weg-antriebe.de/tl_files/weg/step/OD_OC/OD-OC_UD-UC/OD5_B3.zip",
+    "stepFile": "OD5_B3.stp",
+    "componentData": {
+      "0.0": {
+        "sourceName": "OD5_B3",
+        "facts": [
+          {
+            "key": "mounting",
+            "value": "B3",
+            "sourceUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/O.5.html"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "od5-b14-ft65",
+    "name": "OD5 B14 FT65",
+    "family": "O.5",
+    "mounting": "B14 FT65",
+    "catalogUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/O.5.html",
+    "downloadUrl": "https://www.weg-antriebe.de/tl_files/weg/step/OD_OC/OD-OC_UD-UC/OD5_B14_FT65.zip",
+    "stepFile": "OD5_B14_FT65.stp",
+    "componentData": {
+      "0.0": {
+        "sourceName": "OD5_B14_FT65",
+        "facts": [
+          {
+            "key": "mounting",
+            "value": "B14 FT65",
+            "sourceUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/O.5.html"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ep02-kk-b3",
+    "name": "EP02 KK B3",
+    "family": "EP02",
+    "mounting": "B3",
+    "catalogUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/EP02.html",
+    "downloadUrl": "https://www.weg-antriebe.de/tl_files/weg/step/EP/EP/EP02_KK_B3.zip",
+    "stepFile": "EP02_KK_B3.stp",
+    "componentData": {
+      "0.0": {
+        "sourceName": "EP02_KK_B3",
+        "facts": [
+          {
+            "key": "mounting",
+            "value": "B3",
+            "sourceUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/EP02.html"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "odg5-fb30",
+    "name": "ODG5 FB30",
+    "family": "O.G5",
+    "mounting": "",
+    "catalogUrl": "https://www.weg-antriebe.de/id-3d-models/motor_typ/O.G5.html",
+    "downloadUrl": "https://www.weg-antriebe.de/tl_files/weg/step/OD_OC/ODG-OCG_Typ_FB30/ODGOCG5/ODG5_FB30.zip",
+    "stepFile": "ODG5_FB30.stp"
+  }
+]

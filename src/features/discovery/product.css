@@ -1,0 +1,36 @@
+.product-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  margin: 1.1rem 0 0;
+  border-block: 1px solid var(--border);
+}
+.product-facts > div {
+  min-width: 0;
+  padding: 0.8rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+.product-facts dt {
+  color: var(--foreground-muted);
+  font-size: 0.875rem;
+}
+.product-facts dd {
+  margin: 0.25rem 0 0;
+  font-weight: 640;
+}
+.product-visual h3 {
+  margin-bottom: 0.65rem;
+}
+.product-callouts > summary {
+  min-height: 2.75rem;
+  padding-block: 0.65rem;
+}
+.product-callout-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  column-gap: 1.25rem;
+}
+@media (max-width: 42rem) {
+  .discovery-field.product-filter-wide {
+    flex-basis: 100%;
+  }
+}

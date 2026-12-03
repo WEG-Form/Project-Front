@@ -1,0 +1,601 @@
+openapi: 3.1.0
+info:
+  title: FORM API
+  version: 0.2.0
+servers:
+  - url: http://127.0.0.1:18080
+paths:
+  /actuator/health:
+    get:
+      summary: Read aggregate application and dependency health
+      operationId: readHealth
+      security: []
+      responses:
+        '200':
+          description: Aggregate health
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                $ref: '#/components/schemas/Health'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: A dependency is down or unavailable
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /api/cad:
+    get:
+      summary: List active internal CAD revisions
+      operationId: readCadCatalog
+      security: []
+      responses:
+        '200':
+          description: Models, provenance and component mappings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, models]
+                properties:
+                  version: { type: integer, const: 1 }
+                  models:
+                    type: array
+                    items: { type: object }
+        '404':
+          description: No prepared index is installed
+  /api/cad/{id}/model.glb:
+    get:
+      summary: Read an active model as a binary glTF asset
+      operationId: readCadModel
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z0-9-]{1,64}$'
+      responses:
+        '200':
+          description: Binary model, with cache storage disabled
+          content:
+            model/gltf-binary:
+              schema: { type: string, format: binary }
+        '404':
+          description: Model is absent or inactive
+  /api/v1/catalog/{resource}:
+    get:
+      summary: List an engineering catalog resource
+      operationId: listEngineeringCatalog
+      security: []
+      description: The resource determines which additional filters are accepted. Each query parameter may appear only once.
+      x-resource-filters:
+        product-categories: []
+        families: [category]
+        products: [family, category]
+        configurations: [family, product, revision, status, group]
+        components: [family, category, status, region, characteristic]
+        component-aliases: [component]
+        part-revisions: [component, status]
+        characteristics:
+          [
+            configuration,
+            revision,
+            component,
+            partRevision,
+            status,
+            kind,
+            scope,
+          ]
+        regions: []
+        sources: [status]
+        glossary: []
+        models-3d: [family, configuration, revision, status]
+        documents: [family, configuration, revision, status]
+        frame-groups: [family]
+        component-categories: []
+        representations-2d: [group, configuration, revision, status]
+        visual-callouts: [group, component, representation]
+        assembly-instances: [configuration, revision, component, region, status]
+        geometry-mappings: [configuration, revision, component, status]
+      parameters:
+        - in: path
+          name: resource
+          required: true
+          schema:
+            type: string
+            enum:
+              [
+                product-categories,
+                families,
+                products,
+                configurations,
+                components,
+                component-aliases,
+                part-revisions,
+                characteristics,
+                regions,
+                sources,
+                glossary,
+                models-3d,
+                documents,
+                frame-groups,
+                component-categories,
+                representations-2d,
+                visual-callouts,
+                assembly-instances,
+                geometry-mappings,
+              ]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/Direction'
+        - $ref: '#/components/parameters/Query'
+        - in: query
+          name: code
+          description: Exact catalog identifier where supported
+          schema: { type: string }
+        - $ref: '#/components/parameters/Family'
+        - $ref: '#/components/parameters/Category'
+        - $ref: '#/components/parameters/Product'
+        - $ref: '#/components/parameters/ConfigurationFilter'
+        - $ref: '#/components/parameters/RevisionFilter'
+        - $ref: '#/components/parameters/ComponentFilter'
+        - $ref: '#/components/parameters/PartRevision'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/Kind'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Group'
+        - in: query
+          name: representation
+          description: Exact public representation code for visual callouts
+          schema: { type: string }
+        - in: query
+          name: characteristic
+          description: Exact attribute code. Components must have a verified public characteristic.
+          schema: { type: string }
+        - in: query
+          name: scope
+          description: Restricts characteristics to those recorded against components or part revisions.
+          schema: { type: string, enum: [components] }
+      responses:
+        '200':
+          $ref: '#/components/responses/CatalogPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/catalog/search:
+    get:
+      summary: Search engineering records by identity, bilingual synonyms and verified characteristics
+      operationId: searchEngineeringCatalog
+      security: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          description: Code, name or synonym in Portuguese or English. Broader matches use public verified characteristics, component category names, or evidenced assembly regions.
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Locale'
+        - in: query
+          name: sort
+          schema:
+            { type: string, enum: [relevance, code, name], default: relevance }
+        - $ref: '#/components/parameters/Direction'
+        - in: query
+          name: code
+          schema: { type: string }
+        - in: query
+          name: type
+          schema:
+            { type: string, enum: [family, product, configuration, component] }
+      responses:
+        '200':
+          description: Page of matching families, products, configurations and components
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CatalogPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          required: [type]
+                          properties:
+                            type:
+                              {
+                                type: string,
+                                enum:
+                                  [family, product, configuration, component],
+                              }
+                            relevance: { type: integer, minimum: 1, maximum: 4 }
+                            kind:
+                              {
+                                type: [string, 'null'],
+                                enum: [CONCEPT, PART, null],
+                              }
+                            partNumber: { type: [string, 'null'] }
+                            product: { type: [string, 'null'] }
+                            revision: { type: [string, 'null'] }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/catalog/compatibility:
+    get:
+      summary: Inspect evidence for a component in an exact configuration revision
+      operationId: readCompatibility
+      security: []
+      parameters:
+        - in: query
+          name: configuration
+          required: true
+          schema: { type: string }
+        - in: query
+          name: revision
+          required: true
+          schema: { type: string }
+        - in: query
+          name: component
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/PartRevision'
+      responses:
+        '200':
+          description: Evaluation status with available assertions. An unknown status does not determine fit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compatibility'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/catalog/comparison:
+    get:
+      summary: Compare available engineering characteristics for two or three distinct components
+      operationId: compareComponents
+      security: []
+      parameters:
+        - in: query
+          name: components
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            minItems: 2
+            maxItems: 3
+            uniqueItems: true
+            items: { type: string }
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Component details with available characteristics in request order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [component, characteristics]
+                      properties:
+                        component: { $ref: '#/components/schemas/CatalogItem' }
+                        characteristics:
+                          type: array
+                          items: { $ref: '#/components/schemas/Characteristic' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/characteristics:
+    post:
+      summary: Record an exact-configuration characteristic for engineering review
+      operationId: createCharacteristicDraft
+      security:
+        - localAdministrator: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CharacteristicDraft'
+      responses:
+        '201':
+          description: Draft and audit record committed together
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, validationStatus]
+                properties:
+                  id: { type: integer }
+                  validationStatus: { type: string, const: PENDING_REVIEW }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Local administrator authentication required
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: Administrative access denied
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          description: The request content type must be application/json
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  securitySchemes:
+    localAdministrator:
+      type: http
+      scheme: basic
+      description: Local form-admin credential enabled by a server-side BCrypt hash outside source control
+  parameters:
+    Page:
+      in: query
+      name: page
+      schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+    Size:
+      in: query
+      name: size
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Locale:
+      in: query
+      name: locale
+      schema: { type: string, enum: [pt-BR, en-US], default: pt-BR }
+    ListSort:
+      in: query
+      name: sort
+      schema: { type: string, enum: [code, name], default: code }
+    Direction:
+      in: query
+      name: direction
+      description: Defaults to desc for relevance and asc for code or name
+      schema: { type: string, enum: [asc, desc] }
+    Query:
+      in: query
+      name: q
+      description: Search text where supported
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    Family:
+      in: query
+      name: family
+      description: Family code for resources with a family relationship
+      schema: { type: string }
+    Category:
+      in: query
+      name: category
+      description: Category code where supported
+      schema: { type: string }
+    Product:
+      in: query
+      name: product
+      description: Product code for configurations
+      schema: { type: string }
+    ConfigurationFilter:
+      in: query
+      name: configuration
+      description: Exact configuration code where supported
+      schema: { type: string }
+    RevisionFilter:
+      in: query
+      name: revision
+      description: Revision identifier where supported
+      schema: { type: string }
+    ComponentFilter:
+      in: query
+      name: component
+      description: Component code where supported
+      schema: { type: string }
+    PartRevision:
+      in: query
+      name: partRevision
+      description: Physical part revision where supported
+      schema: { type: string }
+    Region:
+      in: query
+      name: region
+      description: Assembly region code where supported
+      schema: { type: string }
+    Kind:
+      in: query
+      name: kind
+      description: Characteristic kind
+      schema: { type: string, enum: [TECHNICAL, DIMENSIONAL] }
+    Status:
+      in: query
+      name: status
+      description: Validation status where supported
+      schema: { $ref: '#/components/schemas/ValidationStatus' }
+    Group:
+      in: query
+      name: group
+      description: Frame-group identifier where supported
+      schema: { type: string }
+  responses:
+    CatalogPage:
+      description: One page of records. A valid query with no results returns an empty items array.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/CatalogPage' }
+    BadRequest:
+      description: Malformed input or an unsupported parameter
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: The requested catalog record or resource could not be found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          examples: [UP, DOWN, OUT_OF_SERVICE]
+    ValidationStatus:
+      type: string
+      enum:
+        [
+          VERIFIED,
+          PENDING_REVIEW,
+          UNKNOWN,
+          NOT_APPLICABLE,
+          ILLUSTRATIVE,
+          DEPRECATED,
+        ]
+    CatalogPage:
+      type: object
+      required: [items, page, size, totalElements]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogItem' }
+        page: { type: integer, minimum: 0 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        totalElements: { type: integer, minimum: 0 }
+    CatalogItem:
+      type: object
+      required: [code, name]
+      properties:
+        recordId: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        assetRevision:
+          type: [string, 'null']
+          pattern: '^[0-9a-f]{64}$'
+          description: SHA-256 of the reviewed GLB for models-3d and geometry-mappings. Null means no catalog asset binding.
+    Compatibility:
+      type: object
+      required: [status, outcome, assertions]
+      properties:
+        status: { type: string, enum: [VERIFIED, UNKNOWN, PENDING_REVIEW] }
+        outcome: { $ref: '#/components/schemas/CompatibilityOutcome' }
+        assertions:
+          type: array
+          maxItems: 100
+          items:
+            allOf:
+              - $ref: '#/components/schemas/EvidenceFields'
+              - type: object
+                properties:
+                  recordId: { type: integer }
+                  outcome: { $ref: '#/components/schemas/CompatibilityOutcome' }
+                  validationStatus:
+                    { $ref: '#/components/schemas/ValidationStatus' }
+    CompatibilityOutcome:
+      type: [string, 'null']
+      enum: [COMPATIBLE, INCOMPATIBLE, null]
+    EvidenceFields:
+      type: object
+      properties:
+        source: { type: [string, 'null'] }
+        documentCode: { type: [string, 'null'] }
+        documentRevision: { type: [string, 'null'] }
+        document: { type: [string, 'null'] }
+        page: { type: [integer, 'null'], minimum: 1 }
+        locator: { type: [string, 'null'] }
+        consultedOn: { type: [string, 'null'], format: date }
+    Characteristic:
+      allOf:
+        - $ref: '#/components/schemas/CatalogItem'
+        - $ref: '#/components/schemas/EvidenceFields'
+        - type: object
+          properties:
+            kind: { type: string, enum: [TECHNICAL, DIMENSIONAL] }
+            configuration: { type: [string, 'null'] }
+            revision: { type: [string, 'null'] }
+            component: { type: [string, 'null'] }
+            partRevision: { type: [string, 'null'] }
+            valueText: { type: [string, 'null'] }
+            valueNumber: { type: [number, 'null'] }
+            unit: { type: [string, 'null'] }
+            toleranceMinus: { type: [number, 'null'], minimum: 0 }
+            tolerancePlus: { type: [number, 'null'], minimum: 0 }
+            validationStatus: { $ref: '#/components/schemas/ValidationStatus' }
+    CharacteristicDraft:
+      type: object
+      required: [configuration, revision, attribute, source]
+      description: The source must identify one technical document linked to the exact configuration revision. Tolerances are only supported for dimensions. Dimensions must be positive and any lower tolerance magnitude must be smaller than the nominal value.
+      properties:
+        configuration: { $ref: '#/components/schemas/DraftCode' }
+        revision: { $ref: '#/components/schemas/DraftCode' }
+        attribute: { $ref: '#/components/schemas/DraftCode' }
+        source: { $ref: '#/components/schemas/DraftCode' }
+        page: { type: [integer, 'null'], minimum: 1, maximum: 32767 }
+        locator: { type: [string, 'null'], minLength: 1, maxLength: 240 }
+        valueText: { type: [string, 'null'], minLength: 1, maxLength: 300 }
+        valueNumber:
+          {
+            type: [number, 'null'],
+            description: At most 12 integral and 8 fractional digits,
+          }
+        unit: { type: [string, 'null'], minLength: 1, maxLength: 24 }
+        toleranceMinus:
+          {
+            type: [number, 'null'],
+            minimum: 0,
+            description: At most 12 integral and 8 fractional digits,
+          }
+        tolerancePlus:
+          {
+            type: [number, 'null'],
+            minimum: 0,
+            description: At most 12 integral and 8 fractional digits,
+          }
+      allOf:
+        - anyOf:
+            - required: [page]
+              properties:
+                page: { type: integer }
+            - required: [locator]
+              properties:
+                locator: { type: string }
+        - anyOf:
+            - required: [valueText]
+              properties:
+                valueText: { type: string }
+                valueNumber: { type: 'null' }
+                unit: { type: 'null' }
+                toleranceMinus: { type: 'null' }
+                tolerancePlus: { type: 'null' }
+            - required: [valueNumber, unit]
+              properties:
+                valueText: { type: 'null' }
+                valueNumber: { type: number }
+                unit: { type: string }
+    DraftCode:
+      type: string
+      pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$'
+    Problem:
+      type: object
+      required: [status, title]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }

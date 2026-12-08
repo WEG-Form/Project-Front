@@ -98,15 +98,13 @@ function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
     <header className="app-header">
       <div className="wrap header-inner">
         <Link to="/" className="brand">
-          {!hostedCatalog && (
-            <img
-              className="weg-logo"
-              src="/weg.png"
-              alt="WEG"
-              width={122}
-              height={85}
-            />
-          )}
+          <img
+            className="weg-logo"
+            src="/weg.png"
+            alt="WEG"
+            width={122}
+            height={85}
+          />
           <span className="wordmark">Form</span>{' '}
           <span className="brand-label">{t.brand}</span>
         </Link>

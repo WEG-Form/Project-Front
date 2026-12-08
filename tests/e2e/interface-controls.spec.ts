@@ -46,13 +46,14 @@ test('opens styled selectors, marks the selected option and contains preference 
     await page.evaluate(() => CSS.supports('appearance', 'base-select')),
   ).toBe(true)
   for (const preference of await page.locator('.preference').all()) {
-    const container = await preference.boundingBox()
+    const select = await preference.locator('select').boundingBox()
     const icon = await preference.locator('svg').boundingBox()
-    if (!container || !icon) throw new Error('Missing preference control')
-    expect(icon.x).toBeGreaterThanOrEqual(container.x)
-    expect(icon.x + icon.width).toBeLessThanOrEqual(
-      container.x + container.width,
-    )
+    if (!select || !icon) throw new Error('Missing preference control')
+    expect(icon.x).toBeGreaterThan(select.x)
+    expect(icon.x + icon.width).toBeLessThan(select.x + select.width)
+    expect(
+      Math.abs(icon.y + icon.height / 2 - (select.y + select.height / 2)),
+    ).toBeLessThan(1)
   }
   const language = page.getByRole('combobox', { name: 'Idioma' })
   await page.emulateMedia({ reducedMotion: 'no-preference' })

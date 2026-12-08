@@ -2,7 +2,7 @@
 
 The npm lockfile and Maven dependency tree identify third-party components. Review the distributed license files and transitive inventories before any release to another audience. The self-hosted Inter font uses the [SIL Open Font License 1.1](public/licenses/inter-OFL.txt). Lucide is ISC-licensed. React, Three.js and Vite are MIT-licensed. Spring Boot uses Apache License 2.0. The MySQL server image, Connector/J and base images retain their upstream terms.
 
-WEG references and trademarks remain the property of their rights holders. The local header and favicon use the [WEG logo from WEG Drive Solutions](https://www.weg-antriebe.de/tl_files/weg/images/neu_weg_logo.png). See [asset licenses](docs/models/ASSET_LICENSES.md) for the original test fixtures and font.
+WEG references and trademarks remain the property of their rights holders. The header and favicon use the [WEG logo from WEG Drive Solutions](https://www.weg-antriebe.de/tl_files/weg/images/neu_weg_logo.png). Vercel serves the published image through `/weg.png`. See [asset licenses](docs/models/ASSET_LICENSES.md) for the original test fixtures and font.
 
 The offline CAD converter uses [occt-import-js](https://github.com/kovacsv/occt-import-js) under LGPL-2.1. It is a development tool and is absent from the browser bundle and runtime images.
 

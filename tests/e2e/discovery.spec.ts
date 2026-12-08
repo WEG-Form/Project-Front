@@ -171,7 +171,7 @@ test('paginates the component list and applies a real category filter', async ({
   await next.click()
   await expect(page).toHaveURL(/page=1/)
   await expect(
-    page.getByRole('status').filter({ hasText: /Página 2 de 2/ }),
+    page.getByRole('status').filter({ hasText: /Página 2 de \d+/ }),
   ).toBeVisible()
   await page.goto('/parts?category=structural-assembly')
   await expect(

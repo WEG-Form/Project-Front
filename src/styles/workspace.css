@@ -51,10 +51,10 @@ button:active:not(:disabled) {
   touch-action: none;
 }
 .panel-resize-left {
-  right: -4px;
+  right: 0;
 }
 .panel-resize-right {
-  left: -4px;
+  left: 0;
 }
 .panel-resize span {
   position: absolute;
@@ -140,7 +140,133 @@ button:active:not(:disabled) {
 .viewer-stage[data-fullscreen='true'] .stage-hint {
   bottom: 6.5rem;
 }
+.cad-library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+}
+.cad-library .cad-import {
+  min-height: 2.75rem;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+.cad-library .cad-import:hover {
+  background: var(--hover);
+}
+.workspace-references {
+  margin-top: 1rem;
+}
+.workspace-references > summary {
+  width: fit-content;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--primary);
+  cursor: pointer;
+}
+.workspace-references > summary:hover {
+  background: var(--hover);
+}
+.workspace-references .reference-card {
+  margin-top: 0.75rem;
+}
+.fullscreen-inspection-controls {
+  position: absolute;
+  z-index: 4;
+  inset: 1rem auto auto 1rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.fullscreen-inspection-controls button,
+.fullscreen-inspection header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+.fullscreen-inspection-controls button:hover,
+.fullscreen-inspection header button:hover {
+  background: var(--hover);
+}
+.fullscreen-inspection-controls button[aria-expanded='true'] {
+  background: var(--selected);
+  color: var(--primary);
+}
+.fullscreen-inspection {
+  position: absolute;
+  z-index: 4;
+  inset: 4.2rem auto auto 1rem;
+  width: min(21rem, calc(100% - 5rem));
+}
+.fullscreen-inspection-wipe {
+  display: flex;
+  flex-direction: column;
+  max-height: min(26rem, calc(100dvh - 12rem));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  animation: inspection-wipe 300ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.fullscreen-inspection header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.fullscreen-inspection header h3 {
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.fullscreen-inspection header button {
+  flex: 0 0 2.75rem;
+  padding: 0;
+  border-color: transparent;
+}
+.fullscreen-inspection-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+@keyframes inspection-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: -0.45rem 0;
+    opacity: 0.6;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fullscreen-inspection-wipe {
+    animation: none;
+  }
+}
 @media (max-width: 680px) {
+  .fullscreen-inspection-wipe {
+    max-height: min(18rem, 36dvh);
+  }
   .viewer-engineering .viewer-topbar {
     position: relative;
     top: auto;

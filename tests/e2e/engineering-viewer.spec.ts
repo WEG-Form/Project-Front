@@ -265,7 +265,7 @@ for (const failure of ['missing', 'wrong hash'] as const) {
       'Não foi possível carregar ou verificar essa revisão do modelo.',
     )
     await expect(page.locator('.viewer-stage')).toHaveCount(0)
-    await page.getByRole('link', { name: 'Explorador 3D' }).click()
+    await page.getByText('Referências do W22', { exact: true }).click()
     await expect(
       page.getByRole('link', { name: /Vista explodida da família/ }),
     ).toBeVisible()

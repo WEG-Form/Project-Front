@@ -95,7 +95,7 @@ test('opens styled selectors, marks the selected option and contains preference 
   await page.keyboard.press('Escape')
 })
 
-test('expands both sidebars and uses motor-only fullscreen without losing its state', async ({
+test('fits the component tree and opens separate inspection panels in fullscreen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -111,10 +111,14 @@ test('expands both sidebars and uses motor-only fullscreen without losing its st
     right = viewer.locator('.viewer-inspection')
   const leftWidth = (await left.boundingBox())!.width,
     rightWidth = (await right.boundingBox())!.width
-  await viewer
-    .getByRole('button', { name: 'Ampliar Componentes do CAD', exact: true })
-    .click()
-  expect((await left.boundingBox())!.width).toBeGreaterThan(leftWidth)
+  await expect(left.getByRole('button', { name: /Ampliar/ })).toHaveCount(0)
+  await expect(left.locator('ul button svg')).toHaveCount(0)
+  expect(
+    await left.evaluate((panel) => panel.scrollWidth - panel.clientWidth),
+  ).toBe(0)
+  expect((await left.boundingBox())!.height).toBeLessThan(
+    (await stage.boundingBox())!.height,
+  )
   await viewer
     .getByRole('button', { name: 'Ampliar Inspeção técnica', exact: true })
     .click()
@@ -124,19 +128,16 @@ test('expands both sidebars and uses motor-only fullscreen without losing its st
   })
   await resize.focus()
   await resize.press('ArrowRight')
-  await expect(resize).toHaveAttribute('aria-valuenow', '360')
+  await expect(resize).toHaveAttribute('aria-valuenow', '248')
+  expect((await left.boundingBox())!.width).toBeGreaterThan(leftWidth)
   const grip = (await resize.boundingBox())!
   await page.mouse.move(grip.x + 2, grip.y + grip.height / 2)
   await page.mouse.down()
   await page.mouse.move(grip.x + 34, grip.y + grip.height / 2, { steps: 4 })
   await page.mouse.up()
   expect(Number(await resize.getAttribute('aria-valuenow'))).toBeGreaterThan(
-    360,
+    248,
   )
-  await left
-    .getByRole('button', { name: 'Estator bobinado', exact: true })
-    .click()
-  await viewer.getByRole('slider', { name: 'Nível de explosão' }).fill('58')
   await stage.getByRole('button', { name: 'Tela cheia', exact: true }).click()
   await expect
     .poll(() =>
@@ -157,11 +158,35 @@ test('expands both sidebars and uses motor-only fullscreen without losing its st
   expect((await stage.boundingBox())!.height).toBe(
     await page.evaluate(() => innerHeight),
   )
+  const canvasBox = (await stage.locator('canvas').boundingBox())!
+  await page.mouse.click(
+    canvasBox.x + canvasBox.width * 0.54,
+    canvasBox.y + canvasBox.height * 0.47,
+  )
+  const wipe = stage.locator('.fullscreen-inspection')
+  await expect(wipe.getByRole('heading', { name: 'Carcaça' })).toBeVisible()
+  await expect(wipe.getByText('Descrição e função')).toBeVisible()
+  await stage.getByRole('button', { name: 'Motor', exact: true }).click()
+  await expect(
+    wipe.getByRole('heading', { name: 'Informações do motor' }),
+  ).toBeVisible()
+  await expect(
+    wipe.getByRole('link', { name: /Vista explodida oficial/ }),
+  ).toBeVisible()
+  await expect(wipe.getByRole('heading', { name: 'Carcaça' })).toHaveCount(0)
+  await stage.getByRole('button', { name: 'Peça', exact: true }).click()
+  await expect(wipe.getByRole('heading', { name: 'Carcaça' })).toBeVisible()
+  await wipe.getByRole('button', { name: 'Fechar informações' }).click()
+  await expect(wipe).toBeHidden()
+  await expect(
+    stage.getByRole('button', { name: 'Peça', exact: true }),
+  ).toBeFocused()
+  await stage.getByRole('slider', { name: 'Nível de explosão' }).fill('58')
   await stage
     .getByRole('button', { name: 'Sair da tela cheia', exact: true })
     .click()
   await expect(stage).toHaveAttribute('data-fullscreen', 'false')
-  await expect(stage).toHaveAttribute('data-selected', 'stator')
+  await expect(stage).toHaveAttribute('data-selected', 'housing')
   await expect(stage).toHaveAttribute('data-explosion', '0.58')
   expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true)
   await expect(

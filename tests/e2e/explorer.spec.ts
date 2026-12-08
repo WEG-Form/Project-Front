@@ -77,7 +77,7 @@ test('uses the registered pieces of an assembly for selection, technical data an
   )
   await page.getByRole('button', { name: 'Montado', exact: true }).click()
   await expect(exploded).toHaveAttribute('aria-pressed', 'false')
-  await page.getByRole('link', { name: 'Explorador 3D' }).click()
+  await page.getByRole('link', { name: 'Escopo do MVP' }).click()
   await expect(stage).toHaveCount(0)
 })
 
@@ -106,7 +106,7 @@ test('preferences apply at startup and persist without waiting for React', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('shows a transparent WEG logo and keeps W22 reference material in Explorer', async ({
+test('shows the WEG logo and keeps W22 references and GLB import on the overview', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -128,12 +128,14 @@ test('shows a transparent WEG logo and keeps W22 reference material in Explorer'
   await expect(
     page.getByRole('heading', { name: 'Motores em 3D' }),
   ).toBeVisible()
-  await expect(page.getByText('Código do produto 12218852')).toHaveCount(0)
+  await expect(page.getByText('Código do produto 12218852')).toBeHidden()
   await expect(page.getByText('Próximas funcionalidades')).toHaveCount(0)
   await expect(page.getByRole('alert')).toContainText(
     'A biblioteca CAD está indisponível.',
   )
-  await page.getByRole('link', { name: 'Explorador 3D' }).click()
+  await expect(page.getByRole('link', { name: 'Explorador 3D' })).toHaveCount(0)
+  await expect(page.getByLabel('Abrir arquivo GLB')).toBeEnabled()
+  await page.getByText('Referências do W22', { exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'WEG W22 IR3 Premium' }),
   ).toBeVisible()
@@ -149,12 +151,14 @@ test('selects actual GLB meshes and preserves camera and selection across themes
   page,
 }) => {
   await page.goto('/explorer')
+  await expect(page).toHaveURL('/')
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
   const stage = page.locator('.viewer-stage')
   await expect(stage).toHaveAttribute('data-model-status', 'ready', {
     timeout: 25_000,
   })
   const canvas = stage.locator('canvas')
+  await expect(stage).toHaveCount(1)
   await canvas.scrollIntoViewIfNeeded()
   const originalCanvas = await canvas.elementHandle()
   const box = await canvas.boundingBox()
@@ -196,7 +200,14 @@ test('selects actual GLB meshes and preserves camera and selection across themes
 test('rejects invalid files and keeps the official 2D reference accessible', async ({
   page,
 }) => {
-  await page.goto('/explorer')
+  await page.route('**/api/cad', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/')
+  await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
+  const stage = page.locator('.viewer-stage')
+  await expect(stage).toHaveAttribute('data-model-status', 'ready', {
+    timeout: 25_000,
+  })
+  const canvas = await stage.locator('canvas').elementHandle()
   await page.getByLabel('Abrir arquivo GLB').setInputFiles({
     name: 'broken.glb',
     mimeType: 'model/gltf-binary',
@@ -205,7 +216,9 @@ test('rejects invalid files and keeps the official 2D reference accessible', asy
   await expect(page.getByRole('alert')).toContainText(
     'O arquivo não pôde ser aberto',
   )
-  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(stage).toHaveCount(1)
+  expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true)
+  await page.getByText('Referências do W22', { exact: true }).click()
   await expect(
     page.getByRole('link', { name: /Vista explodida da família/ }),
   ).toBeVisible()

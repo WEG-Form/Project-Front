@@ -6,8 +6,7 @@
 }
 .wrap,
 .app[data-workspace] .header-inner,
-.home-page.cad-workspace,
-.explorer-page:has(.viewer-engineering) {
+.home-page.cad-workspace {
   width: calc(100% - var(--page-gutter) * 2);
   max-width: none;
 }

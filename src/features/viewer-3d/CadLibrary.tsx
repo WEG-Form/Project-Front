@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { viewerMessages } from '../../locales/viewerMessages'
 import { w22Messages, w22ModelId } from '../../locales/w22Messages'
@@ -7,6 +8,8 @@ import { usePreferences } from '../../app/PreferencesProvider'
 import { motorFamilyReferences } from '../../app/references'
 import { LoadedViewer } from './MotorViewer'
 import type { CadEntry, LocalModel } from './model'
+
+const localSelection = ':local-file'
 
 const endpoint = '/api/cad'
 
@@ -189,8 +192,50 @@ export function CadLibrary() {
   const { locale, t } = usePreferences()
   const [catalog, setCatalog] = useState<CatalogState>('loading')
   const [selection, setSelection] = useState<string>()
+  const [asset, setAsset] = useState<LocalModel | null>(null)
+  const [revision, setRevision] = useState(0)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const currentRequest = useRef(0)
+
+  useEffect(
+    () => () => {
+      currentRequest.current += 1
+    },
+    [],
+  )
+
+  useEffect(
+    () => () => {
+      if (asset)
+        void import('./localModel').then(({ disposeModel }) =>
+          disposeModel(asset.root),
+        )
+    },
+    [asset],
+  )
+
+  async function open(file: File) {
+    const request = ++currentRequest.current
+    setStatus('loading')
+    try {
+      const { openLocalModel, disposeModel } = await import('./localModel')
+      const next = await openLocalModel(file)
+      if (currentRequest.current !== request) {
+        disposeModel(next.root)
+        return
+      }
+      setAsset(next)
+      setSelection(localSelection)
+      setRevision(request)
+      setStatus('idle')
+    } catch {
+      if (currentRequest.current === request) setStatus('error')
+    }
+  }
+
   const models = typeof catalog === 'object' ? catalog.models : undefined
   const entry = models?.find(({ id }) => id === selection) ?? models?.[0]
+  const showLocal = selection === localSelection && asset !== null
   const selected = selection === w22ModelId ? w22ModelId : entry
 
   useEffect(() => {
@@ -224,33 +269,77 @@ export function CadLibrary() {
     >
       <header className="cad-library-header">
         <h1 id="cad-heading">{t.cadHomeTitle}</h1>
-        {models && (
-          <div className="cad-toolbar">
-            <label>
-              {t.cadSelectModel}
-              <select
-                value={typeof selected === 'string' ? selected : selected?.id}
-                onChange={(event) => setSelection(event.target.value)}
-              >
-                {models.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
+        <div className="cad-library-actions">
+          {models && (
+            <div className="cad-toolbar">
+              <label>
+                {t.cadSelectModel}
+                <select
+                  value={
+                    showLocal
+                      ? localSelection
+                      : typeof selected === 'string'
+                        ? selected
+                        : selected?.id
+                  }
+                  onChange={(event) => {
+                    setSelection(event.target.value)
+                    if (status === 'error') setStatus('idle')
+                  }}
+                >
+                  {models.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                  <option value={w22ModelId}>
+                    {w22Messages[locale].title}
                   </option>
-                ))}
-                <option value={w22ModelId}>{w22Messages[locale].title}</option>
-              </select>
-            </label>
-          </div>
-        )}
+                  {asset && (
+                    <option value={localSelection}>{asset.fileName}</option>
+                  )}
+                </select>
+              </label>
+            </div>
+          )}
+          <label className="file-control button cad-import">
+            <Upload size={17} aria-hidden="true" />
+            {t.chooseFile}
+            <input
+              type="file"
+              accept=".glb,model/gltf-binary"
+              aria-label={t.chooseFile}
+              aria-describedby="asset-help"
+              disabled={status === 'loading'}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
+                if (file) void open(file)
+              }}
+            />
+          </label>
+          <span className="sr-only" id="asset-help">
+            {t.assetHelp}
+          </span>
+        </div>
       </header>
-      {catalog === 'loading' && <p role="status">{t.cadLoading}</p>}
-      {catalog === 'error' && (
+      {status === 'loading' && <p role="status">{t.loading}</p>}
+      {status === 'error' && (
+        <p className="asset-error" role="alert">
+          {t.fileError}
+        </p>
+      )}
+      {showLocal && <LoadedViewer asset={asset} key={`local-${revision}`} />}
+      {!showLocal && catalog === 'loading' && (
+        <p role="status">{t.cadLoading}</p>
+      )}
+      {!showLocal && status !== 'error' && catalog === 'error' && (
         <p role="alert" className="asset-error">
           {t.cadUnavailable}{' '}
           <Link to="/catalog">{viewerMessages[locale].catalog}</Link>
         </p>
       )}
-      {selected && (
+      {!showLocal && selected && (
         <CatalogSelection
           key={typeof selected === 'string' ? selected : selected.id}
           entry={selected}

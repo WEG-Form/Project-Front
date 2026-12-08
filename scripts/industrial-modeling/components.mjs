@@ -30,7 +30,8 @@ export function mountingBase(add, { detail = 'studio', spacing = 0.68 } = {}) {
   positive(spacing, 'base spacing')
   for (const z of [-spacing, spacing]) {
     const foot = rectangularProfile(2.15, 0.45, 0.08)
-    for (const x of [-0.82, 0.82]) drill(foot, x, 0, 0.095)
+    for (const x of [-0.82, 0.82])
+      drill(foot, x, studio ? -Math.sign(z) * 0.06 : 0, 0.095)
     add(
       'paint',
       extrude(foot, 0.115, studio ? 0.026 : 0.015)
@@ -49,7 +50,7 @@ export function mountingBase(add, { detail = 'studio', spacing = 0.68 } = {}) {
           ],
           0.17,
           studio ? 0.034 : 0.012,
-        ).translate(x, 0, z - 0.085),
+        ).translate(studio ? x * 0.75 : x, 0, z - 0.085),
       )
     }
   }
@@ -102,19 +103,25 @@ export function finnedHousing(
     fin.dispose()
   }
   mountingBase(add, { detail, spacing: baseSpacing })
+  const saddle = (geometry) =>
+    studio ? geometry.rotateX(-Math.PI / 2) : geometry
   add(
     'paint',
-    extrude(rectangularProfile(0.94, 0.54, 0.09), 0.12, 0.025)
-      .rotateX(-Math.PI / 2)
-      .translate(-0.18, 1.04, 0.1),
+    saddle(
+      extrude(rectangularProfile(0.94, 0.54, 0.09), 0.12, 0.025)
+        .rotateX(-Math.PI / 2)
+        .translate(-0.18, 1.04, 0.1),
+    ),
   )
   if (studio) {
     // The cast pedestal bridges the barrel and the terminal saddle.
     add(
       'paint',
-      extrude(rectangularProfile(1.02, 0.61, 0.09), 0.18, 0.035)
-        .rotateX(-Math.PI / 2)
-        .translate(-0.18, 0.91, 0.1),
+      saddle(
+        extrude(rectangularProfile(1.02, 0.61, 0.09), 0.18, 0.035)
+          .rotateX(-Math.PI / 2)
+          .translate(-0.18, 0.91, 0.1),
+      ),
     )
     liftingEye(add)
     nameplateSeat(add)
@@ -122,7 +129,7 @@ export function finnedHousing(
     add('rim', ring(0.835, 1.044, 0.032, 0.007, 64).translate(1.188, 0, 0))
   }
 }
-export function endWindings(add, { turnCount = 18 } = {}) {
+export function endWindings(add, { turnCount = 18, stranded = false } = {}) {
   count(turnCount, 'winding count')
   for (const end of [-1, 1]) {
     for (const layer of [0, 1]) {
@@ -138,6 +145,14 @@ export function endWindings(add, { turnCount = 18 } = {}) {
         9,
         6,
       )
+      if (stranded) {
+        radials(
+          turnCount,
+          turn.clone().scale(1.016, 1.009, 1).rotateX(0.067),
+          (strand) => add('copper', strand),
+          layer * 0.12,
+        )
+      }
       radials(
         turnCount,
         turn,
@@ -174,7 +189,7 @@ export function woundStator(
   radials(toothCount, box(0, 0.557, 0, 1.62, 0.052, 0.058), (tooth) =>
     add('core', tooth),
   )
-  endWindings(add, { turnCount })
+  endWindings(add, { turnCount, stranded: studio })
 }
 export function cageRotor(add, { detail = 'studio', barCount = 22 } = {}) {
   const studio = detail === 'studio'
@@ -200,26 +215,40 @@ export function cageRotor(add, { detail = 'studio', barCount = 22 } = {}) {
 export function keyedShaft(add, { detail = 'studio', steps } = {}) {
   const studio = detail === 'studio'
 
-  add(
-    'polished',
-    steppedShaft(
-      steps ?? [
-        [0.154, -2.13],
-        [0.18, -2.085],
-        [0.18, -1.46],
-        [0.205, -1.43],
-        [0.205, -1.09],
-        [0.226, -1.06],
-        [0.226, 1.04],
-        [0.193, 1.1],
-        [0.193, 1.4],
-        [0.155, 1.46],
-        [0.155, 1.73],
-        [0.115, 1.77],
-        [0.115, 1.88],
-      ],
-    ),
-  )
+  const section = steps ?? [
+    [0.154, -2.13],
+    [0.18, -2.085],
+    [0.18, -1.46],
+    [0.205, -1.43],
+    [0.205, -1.09],
+    [0.226, -1.06],
+    [0.226, 1.04],
+    [0.193, 1.1],
+    [0.193, 1.4],
+    [0.155, 1.46],
+    [0.155, 1.73],
+    [0.115, 1.77],
+    [0.115, 1.88],
+  ]
+  if (studio && !steps) {
+    // Chamfer and blind centre bore in the exposed shaft end.
+    add(
+      'polished',
+      revolution(
+        [
+          [0, -1.99],
+          [0.04, -2.016],
+          [0.04, -2.109],
+          [0.061, -2.13],
+          ...section,
+          [0, section.at(-1)[1]],
+        ],
+        64,
+      ),
+    )
+  } else {
+    add('polished', steppedShaft(section))
+  }
   add(
     'steel',
     extrude(rectangularProfile(0.37, 0.062, 0.028), 0.036, 0.006)
@@ -232,6 +261,25 @@ export function radialFan(add, { detail = 'studio', bladeCount = 9 } = {}) {
   count(bladeCount, 'fan blade count', 2)
 
   add('polymer', ring(0.154, 0.293, 0.22, 0.022))
+  if (studio) {
+    add(
+      'polymer',
+      revolution(
+        [
+          [0.28, -0.083],
+          [0.39, -0.096],
+          [0.65, -0.072],
+          [0.732, -0.05],
+          [0.728, -0.025],
+          [0.64, -0.037],
+          [0.4, -0.062],
+          [0.28, -0.041],
+          [0.28, -0.083],
+        ],
+        48,
+      ),
+    )
+  }
   const blade = foil(
     [
       [-0.1, 0.26],
@@ -332,6 +380,22 @@ export function terminalBox(add, { detail = 'studio' } = {}) {
       )
   }
   for (const x of [-0.25, 0.11]) {
+    if (studio) {
+      add(
+        'rim',
+        steppedShaft(
+          [
+            [0.068, -0.016],
+            [0.081, -0.01],
+            [0.081, 0.016],
+            [0.069, 0.023],
+          ],
+          6,
+        )
+          .rotateY(-Math.PI / 2)
+          .translate(x, 0.135, 0.413),
+      )
+    }
     add(
       'polymer',
       ring(0.058, 0.092, 0.095, 0.01, 20)
@@ -357,6 +421,14 @@ export function terminalLid(add, { detail = 'studio' } = {}) {
       studio ? 0.042 : 0.026,
     ).rotateX(-Math.PI / 2),
   )
+  if (studio) {
+    add(
+      'paint',
+      extrude(rectangularProfile(0.84, 0.51, 0.1), 0.042, 0.027)
+        .rotateX(-Math.PI / 2)
+        .translate(0, 0.11, 0),
+    )
+  }
   for (const x of [-0.421, 0.421]) {
     for (const z of [-0.24, 0.24])
       add(

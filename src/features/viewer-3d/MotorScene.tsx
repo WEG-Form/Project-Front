@@ -33,6 +33,7 @@ import { GeometryContactShadow } from './GeometryContactShadow'
 
 const localCamera: [number, number, number] = [6.8, 4.1, 9.5]
 const catalogCamera: [number, number, number] = [-7.1, 4.1, 9.3]
+const compactW22Camera: [number, number, number] = [-7.1, 4.1, -9.3]
 const cameraFrustum = { fov: 25, near: 0.02, far: 100 }
 const emptyComponents = new Set<string>()
 
@@ -365,7 +366,14 @@ export default function MotorScene({
 }: SceneProps) {
   const cad = Boolean(props.asset.cad || props.asset.educational)
   const quality = props.asset.industrialQuality
-  const position = cad ? catalogCamera : localCamera
+  const compactW22 =
+    props.asset.educational?.revision === '4' &&
+    props.asset.educational.id === 'w22-educational'
+  const position = compactW22
+    ? compactW22Camera
+    : cad
+      ? catalogCamera
+      : localCamera
   const { capabilities } = props.asset
   const pose = useRef(0)
   const level = capabilities.explodedView ? explosion : 0
@@ -373,6 +381,7 @@ export default function MotorScene({
   const effectiveIsolation = capabilities.isolation ? isolated : null
   return (
     <Canvas
+      shadows={compactW22 && quality === 'balanced'}
       camera={{ position, ...cameraFrustum }}
       dpr={[1, quality === 'performance' ? 1.2 : 1.5]}
       frameloop="demand"
@@ -388,8 +397,19 @@ export default function MotorScene({
     >
       {quality ? (
         <>
-          <IndustrialLights dark={theme === 'dark'} />
-          <IndustrialEnvironment />
+          <IndustrialLights
+            dark={theme === 'dark'}
+            compact={compactW22}
+            shadows={
+              compactW22 &&
+              quality === 'balanced' &&
+              !props.selected &&
+              !transparent.size &&
+              !effectiveIsolation &&
+              !level
+            }
+          />
+          <IndustrialEnvironment compact={compactW22} />
         </>
       ) : (
         <>

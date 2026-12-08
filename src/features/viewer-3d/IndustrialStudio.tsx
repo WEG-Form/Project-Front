@@ -42,7 +42,11 @@ const panels = [
   },
 ] as const
 
-export function IndustrialEnvironment() {
+export function IndustrialEnvironment({
+  compact = false,
+}: {
+  compact?: boolean
+}) {
   const { scene, gl, invalidate } = useThree()
   useEffect(() => {
     const studio = new Scene()
@@ -55,7 +59,11 @@ export function IndustrialEnvironment() {
           toneMapped: false,
         }),
       )
-      panel.position.set(position[0], position[1], position[2])
+      panel.position.set(
+        position[0],
+        position[1],
+        compact ? -position[2] : position[2],
+      )
       panel.lookAt(0, 0, 0)
       studio.add(panel)
       return panel
@@ -80,18 +88,36 @@ export function IndustrialEnvironment() {
       }
       generator.dispose()
     }
-  }, [gl, scene, invalidate])
+  }, [gl, scene, invalidate, compact])
   return null
 }
 
-export function IndustrialLights({ dark }: { dark: boolean }) {
+export function IndustrialLights({
+  dark,
+  shadows,
+  compact,
+}: {
+  dark: boolean
+  shadows: boolean
+  compact: boolean
+}) {
   return (
     <>
       <hemisphereLight args={['#edf2fa', '#8b807a', dark ? 0.09 : 0.15]} />
       <directionalLight
+        castShadow={shadows}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-2.9}
+        shadow-camera-right={2.9}
+        shadow-camera-top={2.9}
+        shadow-camera-bottom={-2.9}
+        shadow-camera-near={0.5}
+        shadow-camera-far={14}
+        shadow-normalBias={0.008}
+        shadow-bias={-0.0002}
         color="#fff1dc"
-        position={[-1.9, 5.4, 4.2]}
-        intensity={2.6}
+        position={compact ? [-3.2, 4.5, -4.8] : [-1.9, 5.4, 4.2]}
+        intensity={compact ? 1.8 : 2.6}
       />
       <directionalLight
         color="#e9efff"
@@ -100,8 +126,8 @@ export function IndustrialLights({ dark }: { dark: boolean }) {
       />
       <directionalLight
         color="#e2edff"
-        position={[-2.4, 4.1, -4.2]}
-        intensity={1.85}
+        position={[-2.4, 4.1, compact ? 4.2 : -4.2]}
+        intensity={compact ? 0.85 : 1.85}
       />
     </>
   )

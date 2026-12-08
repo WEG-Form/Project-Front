@@ -1,6 +1,6 @@
 # Industrial modeling library
 
-The library builds FORM's independently authored educational motors. The source recipes reproduce the committed GLBs and educational manifests byte-for-byte. The viewer uses W22 studio revision 3. The original library validation below used revision 2.
+The library builds FORM's independently authored educational motors. The source recipes reproduce the committed GLBs and educational manifests byte-for-byte. The viewer uses W22 studio revision 4. The original library validation below used revision 2.
 
 ## Architecture
 
@@ -84,6 +84,12 @@ For browser regression, first run `node scripts/capture-industrial-library.mjs b
 | W60 IC611 (unverified starting label)     | Same infrastructure and only individually justified component patterns                                                                | Verify exact cooling arrangement and configuration. New modular housing, heat-exchanger and duct geometry, actual bearings, mounting and terminal layout as documented.                                    |
 
 No W50/W60 motor definition, asset, industrial dimensions or verified compatibility claim is created. Complete W50 modeling waits for owner approval after this library stage.
+
+## Studio revision 4
+
+The exterior follows the pictured B34D arrangement for product 12218852. The annotated features are a side-mounted terminal box, a machined four-hole drive flange, a keyed shaft with a blind centre bore, a raised lifting eye and a pressed fan cowl with a closed centre and a broad square intake. The terminal plugs, lid and gasket move with their component during inspection. The winding bundles and fan backplate are visible in the exploded view. Photographs establish appearance. Dimensions, winding paths, hole spacing and assembly offsets are illustrative. [W22 B34D exterior](https://www.loja.spdrivers.com.br/w22-ir3-premium-3-cv-4p-l90l-3f-220380440-v-60-hz-ic411-tfve-b34d) · [Frame 90 fan cover photographs](https://www.eletrishop.com.br/partes-e-pecas/tampa-defletora-original-weg-para-carcaca-90-motor-eletrico-w21-e-w22)
+
+The GLB embeds original brushed-plate artwork, a periodic cast-grain normal map and separate turning marks for the shaft and flange. FORM and W22 identify the educational model on the plate. The balanced profile adds self-shadowing to the assembled, opaque model. Original geometry and artwork are generated or stored locally. No reference photograph is distributed with the model.
 
 ## Studio revision 3
 

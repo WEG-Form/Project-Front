@@ -37,6 +37,8 @@ export function applyW22Finish(scene: Object3D) {
 
   scene.traverse((object) => {
     if (!(object instanceof Mesh)) return
+    object.castShadow = true
+    object.receiveShadow = true
     const replace = (material: unknown) =>
       material instanceof MeshStandardMaterial ? finish(material) : material
     object.material = Array.isArray(object.material)

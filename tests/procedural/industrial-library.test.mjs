@@ -48,21 +48,52 @@ test('leaves the compact fan intake open between the stamped webs', () => {
     built.root.updateMatrixWorld(true)
     const ray = new Raycaster(new Vector3(4, 0, 0), new Vector3(-1, 0, 0))
     for (const [y, z] of [
-      [0, 0],
-      [0.29, -0.145],
-      [-0.435, 0.29],
+      [0.248, -0.124],
+      [-0.372, 0.248],
+      [0.868, 0],
     ]) {
       ray.ray.origin.set(4, y, z)
       assert.equal(ray.intersectObject(built.root).length, 0)
     }
     for (const [y, z] of [
-      [0.0725, 0],
-      [0, 0.0725],
-      [0.9, 0],
+      [0, 0],
+      [0.31, 0],
+      [0, 0.31],
+      [1.03, 0],
     ]) {
       ray.ray.origin.set(4, y, z)
       assert.ok(ray.intersectObject(built.root).length > 0)
     }
+  } finally {
+    built.dispose()
+  }
+})
+
+test('keeps the four flange bores and the blind shaft centre visible from the drive end', () => {
+  const definition = w22Definition('studio')
+  definition.components = definition.components.filter((part) =>
+    ['front-cover', 'shaft'].includes(part.id),
+  )
+  const built = buildMotor(definition)
+  try {
+    built.root.updateMatrixWorld(true)
+    const ray = new Raycaster(new Vector3(-4, 0, 0), new Vector3(1, 0, 0))
+    const depth = (y, z) => {
+      ray.ray.origin.set(-4, y, z)
+      const hit = ray.intersectObject(built.root)[0]
+      assert.ok(hit, 'expected a drive end surface')
+      return hit.point.x
+    }
+    const flangeFace = depth(0.83, 0)
+    for (const y of [-1, 1]) {
+      for (const z of [-1, 1]) {
+        assert.ok(
+          depth(0.831 * Math.SQRT1_2 * y, 0.831 * Math.SQRT1_2 * z) >
+            flangeFace + 0.05,
+        )
+      }
+    }
+    assert.ok(depth(0.008, 0.008) > depth(0.1, 0.01) + 0.09)
   } finally {
     built.dispose()
   }

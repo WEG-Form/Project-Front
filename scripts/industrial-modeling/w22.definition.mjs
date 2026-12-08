@@ -1,12 +1,18 @@
 // Build input for the existing educational manifests; not an industrial configuration record.
 export function w22Definition(detail = 'studio') {
+  const studio = detail === 'studio'
+  // Move internals toward the inspection side of the frame in the exploded view.
+  const inspectionSide = studio ? -1 : 1
+  const sideBox = studio
+    ? { quaternion: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2] }
+    : {}
   return {
     id: 'w22-educational',
     name: 'W22',
     family: 'w22',
     rootName: 'W22 educational assembly',
     detail,
-    revision: detail === 'studio' ? '3' : '1',
+    revision: studio ? '4' : '1',
     construction: 'illustrative-foot-mounted-induction-motor',
     accuracy: {
       classification: 'EDUCATIONAL',
@@ -22,6 +28,12 @@ export function w22Definition(detail = 'studio') {
       },
       ...(detail === 'studio'
         ? [
+            {
+              id: 'w22-b34d-exterior',
+              scope: 'visual-configuration-only',
+              document: 'SPDrivers product view, W22 B34D 12218852',
+              url: 'https://www.loja.spdrivers.com.br/w22-ir3-premium-3-cv-4p-l90l-3f-220380440-v-60-hz-ic411-tfve-b34d',
+            },
             {
               id: 'w22-frame-photo',
               scope: 'exterior-shape-only',
@@ -95,7 +107,7 @@ export function w22Definition(detail = 'studio') {
         builder: 'cageRotor',
         parameters: {},
         position: [0, 0, 0],
-        spread: [0.1, 0.25, 2.45],
+        spread: [0.1, 0.25, 2.45 * inspectionSide],
         concept: 'w22-rotor',
       },
       {
@@ -103,7 +115,7 @@ export function w22Definition(detail = 'studio') {
         builder: 'keyedShaft',
         parameters: {},
         position: [0, 0, 0],
-        spread: [0, -0.4, 3.87],
+        spread: [0, -0.4, 3.87 * inspectionSide],
         concept: null,
       },
       {
@@ -115,7 +127,7 @@ export function w22Definition(detail = 'studio') {
           width: 0.13,
         },
         position: [-1.16, 0, 0],
-        spread: [-1.88, 0.22, 1.4],
+        spread: [-1.88, 0.22, 1.4 * inspectionSide],
         concept: 'w22-front-bearing',
       },
       {
@@ -127,7 +139,7 @@ export function w22Definition(detail = 'studio') {
           width: 0.13,
         },
         position: [1.16, 0, 0],
-        spread: [1.82, -0.54, 1.55],
+        spread: [1.82, -0.54, 1.55 * inspectionSide],
         concept: 'w22-rear-bearing',
       },
       {
@@ -170,16 +182,18 @@ export function w22Definition(detail = 'studio') {
         id: 'terminal-box',
         builder: 'terminalBox',
         parameters: {},
-        position: [-0.18, 1.18, 0.1],
-        spread: [2, 1.48, 0.24],
+        ...sideBox,
+        position: studio ? [-0.18, 0.1, -1.18] : [-0.18, 1.18, 0.1],
+        spread: studio ? [1.72, 2.52, -0.26] : [2, 1.48, 0.24],
         concept: 'w22-terminal-box',
       },
       {
         id: 'terminal-lid',
         builder: 'terminalLid',
         parameters: {},
-        position: [-0.18, 1.48, 0.1],
-        spread: [2.05, 1.94, 0.24],
+        ...sideBox,
+        position: studio ? [-0.18, 0.1, -1.48] : [-0.18, 1.48, 0.1],
+        spread: studio ? [1.89, 3.15, -0.71] : [2.05, 1.94, 0.24],
         concept: 'w22-terminal-box',
       },
     ],

@@ -1,6 +1,7 @@
-import { Path, Shape, TorusGeometry } from 'three'
+import { Path, PlaneGeometry, Shape, TorusGeometry } from 'three'
 import {
   circle,
+  drill,
   extrude,
   fastener,
   foil,
@@ -23,9 +24,9 @@ export function castFins(add, count) {
     const root = Math.sqrt(0.985 ** 2 - offset ** 2)
     const tip = Math.sqrt(1.205 ** 2 - offset ** 2)
     const turn = side ? (direction * Math.PI) / 2 : direction < 0 ? Math.PI : 0
-    // Interrupt the crown fins around the terminal saddle.
+    // Leave an opening in the side bank for the terminal saddle.
     const spans =
-      !side && y > 0 && Math.abs(z - 0.1) < 0.35
+      side && z < 0 && Math.abs(y - 0.08) < 0.43
         ? [
             [-1.14, -0.66],
             [0.32, 1.14],
@@ -69,7 +70,7 @@ export function castFins(add, count) {
 }
 
 export function nameplateSeat(add) {
-  const incline = Math.PI / 4
+  const incline = -Math.PI / 4
   const place = (surface, geometry) => add(surface, geometry.rotateX(incline))
   // The plate bridges two cast lands on the upper shoulder.
   for (const x of [-0.46, 0.2]) {
@@ -86,7 +87,14 @@ export function nameplateSeat(add) {
       .rotateX(-Math.PI / 2)
       .translate(-0.13, 1.195, 0),
   )
-  for (const x of [-0.46, 0.2]) {
+  place(
+    'plate',
+    new PlaneGeometry(0.8, 0.306)
+      .rotateX(-Math.PI / 2)
+      .rotateY(Math.PI)
+      .translate(-0.13, 1.213, 0),
+  )
+  for (const x of [-0.52, 0.26]) {
     place(
       'steel',
       steppedShaft(
@@ -98,14 +106,77 @@ export function nameplateSeat(add) {
         12,
       )
         .rotateZ(Math.PI / 2)
-        .translate(x, 1.209, 0),
+        .translate(x, 1.215, 0),
     )
   }
 }
 
+// Original profile of the compact C-flange. The four bores pass through the machined face.
+function driveFlange(add) {
+  const face = new Shape()
+  face.absarc(0, 0, 0.956, 0, circle)
+  drill(face, 0, 0, 0.61)
+  for (let i = 0; i < 4; i++) {
+    const angle = ((i + 0.5) * circle) / 4
+    drill(face, 0.831 * Math.cos(angle), 0.831 * Math.sin(angle), 0.049)
+  }
+  add(
+    'machinedFace',
+    extrude(face, 0.055, 0.003, 32)
+      .rotateY(-Math.PI / 2)
+      .translate(-0.19, 0, 0),
+  )
+  add(
+    'paint',
+    revolution(
+      [
+        [0.212, -0.259],
+        [0.266, -0.259],
+        [0.29, -0.246],
+        [0.32, -0.193],
+        [0.39, -0.184],
+        [0.405, -0.143],
+        [0.555, -0.125],
+        [0.606, -0.157],
+        [0.608, -0.193],
+        [0.664, -0.198],
+        [0.685, -0.165],
+        [0.687, -0.068],
+        [0.862, -0.035],
+        [0.923, -0.069],
+        [0.941, -0.18],
+        [0.957, -0.194],
+        [0.98, -0.168],
+        [1.012, -0.076],
+        [1.056, 0.085],
+        [1.058, 0.145],
+        [1.023, 0.192],
+        [0.825, 0.192],
+        [0.783, 0.127],
+        [0.31, 0.073],
+        [0.214, 0.026],
+        [0.212, -0.259],
+      ],
+      96,
+    ),
+  )
+  add('seal', ring(0.186, 0.24, 0.026, 0.005, 56).translate(-0.262, 0, 0))
+  radials(
+    4,
+    fastener(0.056)
+      .rotateZ(Math.PI / 2)
+      .translate(0.065, 1.06, 0),
+    (bolt) => add('rim', bolt),
+    Math.PI / 4,
+  )
+}
+
 export function shield(add, rear) {
-  const turn = (shape) => (rear ? shape.rotateY(Math.PI) : shape)
-  const addFace = (material, mesh) => add(material, turn(mesh))
+  if (!rear) {
+    driveFlange(add)
+    return
+  }
+  const addFace = (material, mesh) => add(material, mesh.rotateY(Math.PI))
   addFace(
     'paint',
     revolution(
@@ -159,7 +230,7 @@ export function shield(add, rear) {
     0.045,
     0.015,
   ).translate(0, 0, -0.023)
-  radials(rear ? 14 : 22, rib, (shape) => addFace('paint', shape), 0.06)
+  radials(14, rib, (shape) => addFace('paint', shape), 0.06)
   radials(
     4,
     steppedShaft(
@@ -191,7 +262,7 @@ export function shield(add, rear) {
 // The compact W22 has a pressed steel cowl with a punched square intake.
 export function compactFanCover(add) {
   add(
-    'paint',
+    'enamel',
     revolution(
       [
         [1.198, -0.72],
@@ -202,16 +273,16 @@ export function compactFanCover(add) {
         [1.205, -0.38],
         [1.189, -0.1],
         [1.168, 0.072],
-        [1.143, 0.155],
-        [1.098, 0.224],
-        [1.031, 0.278],
-        [0.948, 0.315],
-        [0.872, 0.333],
-        [0.837, 0.329],
-        [0.837, 0.302],
-        [0.938, 0.284],
-        [1.011, 0.253],
-        [1.071, 0.204],
+        [1.151, 0.169],
+        [1.132, 0.231],
+        [1.104, 0.278],
+        [1.061, 0.308],
+        [1.029, 0.32],
+        [1.002, 0.317],
+        [1.002, 0.294],
+        [1.045, 0.279],
+        [1.079, 0.252],
+        [1.1, 0.208],
         [1.111, 0.142],
         [1.137, 0.064],
         [1.158, -0.106],
@@ -223,15 +294,19 @@ export function compactFanCover(add) {
     ),
   )
   const grille = new Shape()
-  grille.absarc(0, 0, 0.882, 0, circle)
-  const pitch = 0.145
-  const half = 0.052
-  const corner = 0.009
-  for (let row = -5; row <= 5; row++) {
-    for (let column = -5; column <= 5; column++) {
+  grille.absarc(0, 0, 1.022, 0, circle)
+  const pitch = 0.124
+  const half = 0.048
+  const corner = 0.008
+  for (let row = -7; row <= 7; row++) {
+    for (let column = -7; column <= 7; column++) {
       const x = column * pitch
       const y = row * pitch
-      if (Math.hypot(Math.abs(x) + half, Math.abs(y) + half) > 0.837) continue
+      if (
+        Math.hypot(x, y) < 0.219 ||
+        Math.hypot(Math.abs(x) + half, Math.abs(y) + half) > 0.989
+      )
+        continue
       const hole = new Path()
       hole.moveTo(x - half + corner, y - half)
       hole.lineTo(x - half, y - half + corner)
@@ -246,11 +321,12 @@ export function compactFanCover(add) {
     }
   }
   add(
-    'paint',
-    extrude(grille, 0.022, 0.002, 40)
+    'enamel',
+    extrude(grille, 0.02, 0.0018, 48)
       .rotateY(Math.PI / 2)
-      .translate(0.301, 0, 0),
+      .translate(0.287, 0, 0),
   )
+  add('enamel', ring(0.162, 0.174, 0.011, 0.003, 48).translate(0.309, 0, 0))
   radials(
     4,
     fastener(0.043)
@@ -295,19 +371,24 @@ export function terminalDetail(add) {
 }
 
 export function liftingEye(add) {
-  add('paint', new TorusGeometry(0.117, 0.042, 10, 24).translate(0.71, 1.2, 0))
+  add(
+    'paint',
+    new TorusGeometry(0.137, 0.04, 10, 32)
+      .rotateY(0.16)
+      .translate(0.44, 1.355, 0),
+  )
   add(
     'paint',
     steppedShaft(
       [
-        [0.081, -0.048],
-        [0.104, -0.026],
-        [0.104, 0.026],
-        [0.081, 0.05],
+        [0.115, -0.115],
+        [0.122, -0.081],
+        [0.108, 0.06],
+        [0.077, 0.107],
       ],
       16,
     )
       .rotateZ(Math.PI / 2)
-      .translate(0.71, 1.06, 0),
+      .translate(0.44, 1.105, 0),
   )
 }

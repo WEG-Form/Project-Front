@@ -3,6 +3,9 @@ import { requireValue, scalar } from './validation.mjs'
 
 // Illustrative PBR appearance; these values are not measured material properties.
 export const industrialFinishes = Object.freeze({
+  enamel: 'painted-sheet-steel',
+  machinedFace: 'machined-steel',
+  plate: 'printed-metal',
   paint: 'painted-metal',
   rim: 'painted-metal',
   steel: 'machined-steel',
@@ -19,7 +22,10 @@ export function createIndustrialMaterials(detail = 'studio', overrides = {}) {
   requireValue(['baseline', 'studio'].includes(detail), 'material detail')
   const studio = detail === 'studio'
   const presets = {
-    paint: [studio ? 0x194366 : 0x1f5282, 0, 0.39],
+    enamel: [0x195478, 0, 0.33],
+    machinedFace: [0xb3b6b5, 0.76, 0.44],
+    plate: [0xffffff, 0.54, 0.41],
+    paint: [studio ? 0x15486b : 0x1f5282, 0, 0.39],
     rim: [studio ? 0x1c3650 : 0x214364, 0, 0.45],
     steel: [0x95a4b1, 0.88, 0.32],
     polished: [studio ? 0x9aa8b4 : 0xafbbc5, 1, 0.2],

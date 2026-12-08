@@ -299,7 +299,7 @@ async function parseModel(
     }
     if (
       educational?.id === 'w22-educational' &&
-      ['2', '3'].includes(educational.revision)
+      ['2', '3', '4'].includes(educational.revision)
     )
       applyW22Finish(scene)
     const quality = educational

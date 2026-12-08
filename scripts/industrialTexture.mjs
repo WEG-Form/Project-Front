@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 import { Float32BufferAttribute } from 'three'
 
@@ -55,7 +56,37 @@ function grain(u, v) {
   )
 }
 
+// Periodic value noise gives the casting irregular pits at two scales.
+function castingHeight(u, v, cells) {
+  const x = (u * cells) / tau
+  const y = (v * cells) / tau
+  const hash = (i, j) => {
+    const wrap = (n) => ((n % cells) + cells) % cells
+    let bits =
+      Math.imul(wrap(i) + 1, 374761393) ^ Math.imul(wrap(j) + 11, 668265263)
+    bits = Math.imul(bits ^ (bits >>> 13), 1274126177)
+    return (bits >>> 0) / 4294967296
+  }
+  const i = Math.floor(x),
+    j = Math.floor(y)
+  const smooth = (t) => t * t * (3 - 2 * t)
+  const a = smooth(x - i),
+    b = smooth(y - j)
+  return (
+    (1 - b) * ((1 - a) * hash(i, j) + a * hash(i + 1, j)) +
+    b * ((1 - a) * hash(i, j + 1) + a * hash(i + 1, j + 1))
+  )
+}
+function relief(u, v) {
+  return castingHeight(u, v, 15) + 0.53 * castingHeight(u, v, 38)
+}
+
 export function setFinishUv(geometry, material) {
+  if (material === 'plate') {
+    const uv = geometry.getAttribute('uv')
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
+    return geometry
+  }
   // Projection is selected per triangle and kept coherent across its corners.
   const faceGeometry = geometry.index ? geometry.toNonIndexed() : geometry
   if (faceGeometry !== geometry) geometry.dispose()
@@ -73,10 +104,16 @@ export function setFinishUv(geometry, material) {
       const x = position.getX(vertex)
       const angle =
         Math.atan2(position.getZ(vertex), position.getY(vertex)) / tau
-      uv[vertex * 2] =
-        material === 'polished' ? x * 1.8 : position[a](vertex) * 2.8
-      uv[vertex * 2 + 1] =
-        material === 'polished' ? angle : position[b](vertex) * 2.8
+      if (material === 'machinedFace') {
+        uv[vertex * 2] = 0.5 + position.getY(vertex) * 0.5
+        uv[vertex * 2 + 1] = 0.5 + position.getZ(vertex) * 0.5
+      } else if (material === 'polished') {
+        uv[vertex * 2] = x * 1.8
+        uv[vertex * 2 + 1] = angle
+      } else {
+        uv[vertex * 2] = position[a](vertex) * 2.8
+        uv[vertex * 2 + 1] = position[b](vertex) * 2.8
+      }
     }
   }
   faceGeometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
@@ -94,8 +131,14 @@ export function embedIndustrialMaps(file, overrides = {}) {
     [
       'Cast finish normal',
       png((u, v) => [
-        128 + Math.round(17 * grain(u, v)),
-        128 + Math.round(17 * grain(v, u)),
+        128 +
+          Math.round(
+            19 * (relief(u + tau / 128, v) - relief(u - tau / 128, v)),
+          ),
+        128 +
+          Math.round(
+            19 * (relief(u, v + tau / 128) - relief(u, v - tau / 128)),
+          ),
         254,
       ]),
     ],
@@ -109,7 +152,7 @@ export function embedIndustrialMaps(file, overrides = {}) {
     ],
     [
       'Paint roughness',
-      png((u, v) => [255, 121 + Math.round(13 * grain(u, v)), 0]),
+      png((u, v) => [255, 133 + Math.round(14 * (relief(u, v) - 0.75)), 0]),
     ],
     [
       'Machined roughness and metalness',
@@ -120,6 +163,30 @@ export function embedIndustrialMaps(file, overrides = {}) {
       ]),
     ],
   ]
+  const flangeIndex = textures.length
+  if (content.materials.some((material) => material.name === 'machinedFace')) {
+    textures.push([
+      'Face turning roughness',
+      png((u, v) => [
+        255,
+        111 +
+          Math.round(
+            14 * Math.cos(66 * Math.hypot(u - Math.PI, v - Math.PI)) +
+              3 * grain(u, v),
+          ),
+        255,
+      ]),
+    ])
+  }
+  const plateIndex = textures.length
+  if (content.materials.some((material) => material.name === 'plate')) {
+    textures.push([
+      'Educational identification plate',
+      readFileSync(
+        new URL('./industrial-modeling/w22-study-plate.png', import.meta.url),
+      ),
+    ])
+  }
   content.images = []
   content.textures = []
   for (const [name, bytes] of textures) {
@@ -140,11 +207,23 @@ export function embedIndustrialMaps(file, overrides = {}) {
     offset += bytes.length + padding.length
   }
   for (const material of content.materials) {
+    if (material.name === 'plate') {
+      material.pbrMetallicRoughness.baseColorTexture = { index: plateIndex }
+      continue
+    }
+    if (material.name === 'machinedFace') {
+      material.pbrMetallicRoughness.roughnessFactor =
+        overrides.machinedFace?.roughness ?? 1
+      material.pbrMetallicRoughness.metallicRoughnessTexture = {
+        index: flangeIndex,
+      }
+      continue
+    }
     const paint = ['paint', 'rim'].includes(material.name)
     if (!paint && material.name !== 'polished') continue
     material.normalTexture = {
       index: paint ? 0 : 1,
-      scale: paint ? 0.54 : 0.34,
+      scale: paint ? 0.62 : 0.34,
     }
     material.pbrMetallicRoughness.roughnessFactor =
       overrides[material.name]?.roughness ?? 1

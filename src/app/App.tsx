@@ -31,7 +31,7 @@ import { PageScrollbar } from './PageScrollbar'
 import { CatalogAccess } from '../features/discovery/CatalogAccess'
 import {
   catalogAuthorization,
-  hostedCatalog,
+  catalogRequiresPassword,
   subscribeCatalogSession,
 } from '../features/discovery/catalogSession'
 import { catalogAccessMessages } from '../locales/catalogAccessMessages'
@@ -89,7 +89,7 @@ function PreferenceSelect<Value extends string>({
   )
 }
 
-function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
+function Header() {
   const { t, locale, theme, changeLocale, changeTheme } = usePreferences()
   const discovery = discoveryMessages[locale]
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
@@ -127,7 +127,7 @@ function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
           </NavLink>
         </nav>
         <div className="preferences">
-          {showCatalogAccess && <CatalogAccess />}
+          {catalogRequiresPassword && <CatalogAccess />}
           <PreferenceSelect
             label={t.language}
             value={locale}
@@ -250,6 +250,7 @@ function Scope() {
       </section>
       <section className="page-section">
         <h2>{t.publicData}</h2>
+        <p>{t.demoAccessPolicy}</p>
         <ul className="reference-list">
           <li>
             <a href={w22Catalog}>
@@ -282,7 +283,7 @@ export function App() {
     catalogAuthorization,
   )
   const catalogLocked =
-    hostedCatalog &&
+    catalogRequiresPassword &&
     !authorization &&
     /^\/(catalog|parts|search|identify|compare|glossary)(\/|$)/.test(pathname)
   const previousPath = useRef(pathname)
@@ -291,7 +292,7 @@ export function App() {
   useEffect(() => {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
-    main.current?.focus()
+    main.current?.focus({ preventScroll: true })
   }, [pathname])
 
   return (
@@ -299,7 +300,7 @@ export function App() {
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
-      <Header showCatalogAccess={hostedCatalog && !catalogLocked} />
+      <Header />
       <main id="main" tabIndex={-1} ref={main}>
         {catalogLocked ? (
           <section className="wrap inner-page">

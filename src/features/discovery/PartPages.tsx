@@ -602,6 +602,7 @@ function PartRecord({ part }: { part: ComponentRow }) {
           <p className="part-kind">
             {part.kind === 'CONCEPT' ? t.concept : t.identifiedPart}
           </p>
+          {part.description && <p>{part.description}</p>}
           {part.kind === 'CONCEPT' && (
             <p className="discovery-meta">{t.conceptScope}</p>
           )}

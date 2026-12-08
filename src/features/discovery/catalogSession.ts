@@ -1,4 +1,6 @@
 export const hostedCatalog = import.meta.env.VITE_FORM_HOSTED_CATALOG === '1'
+export const catalogRequiresPassword =
+  hostedCatalog && import.meta.env.VITE_FORM_CATALOG_REQUIRE_PASSWORD === '1'
 const listeners = new Set<() => void>()
 let authorization: string | undefined
 

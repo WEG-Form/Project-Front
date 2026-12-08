@@ -575,9 +575,11 @@ function ConfigurationDetails({
             ))}
           </ul>
         </QueryState>
-        <Link className="discovery-link" to="/#cad-library">
-          {t.openCadLibrary}
-        </Link>
+        {Boolean(models.data?.items.length) && (
+          <Link className="discovery-link" to="/#cad-library">
+            {t.openCadLibrary}
+          </Link>
+        )}
       </section>
     </>
   )

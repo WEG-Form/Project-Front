@@ -297,7 +297,10 @@ async function parseModel(
         throw new Error('CAD dimensions do not match the reviewed geometry')
       }
     }
-    if (educational?.id === 'w22-educational' && educational.revision === '2')
+    if (
+      educational?.id === 'w22-educational' &&
+      ['2', '3'].includes(educational.revision)
+    )
       applyW22Finish(scene)
     const quality = educational
       ? industrialQuality()

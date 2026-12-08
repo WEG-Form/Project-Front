@@ -6,7 +6,7 @@ export function w22Definition(detail = 'studio') {
     family: 'w22',
     rootName: 'W22 educational assembly',
     detail,
-    revision: detail === 'studio' ? '2' : '1',
+    revision: detail === 'studio' ? '3' : '1',
     construction: 'illustrative-foot-mounted-induction-motor',
     accuracy: {
       classification: 'EDUCATIONAL',
@@ -20,6 +20,23 @@ export function w22Definition(detail = 'studio') {
         url: 'https://static.weg.net/medias/downloadcenter/he2/hd3/WEG-vista-explodida-do-motor-trifasico-w22-premium-efficiency-ie3-50009253-banner-portuguese-web.pdf',
         document: '50009253 rev. 06',
       },
+      ...(detail === 'studio'
+        ? [
+            {
+              id: 'w22-frame-photo',
+              scope: 'exterior-shape-only',
+              url: 'https://static.weg.net/medias/downloadcenter/h11/hdc/WEG-w22-drehstrommotor-europaischer-markt-50032712-brochure-german-web.pdf',
+              document: 'WEG W22 family brochure 50032712, cover photograph',
+            },
+            {
+              id: 'w22-compact-cover-photo',
+              scope: 'vent-pattern-only',
+              url: 'https://www.eletrishop.com.br/partes-e-pecas/tampa-defletora-original-weg-para-carcaca-90-motor-eletrico-w21-e-w22',
+              document:
+                'Eletrishop product photographs of the WEG frame 90 fan cover',
+            },
+          ]
+        : []),
     ],
     limitations: [
       'No controlled drawing, BOM, tolerances or verified dimensions.',
@@ -37,7 +54,30 @@ export function w22Definition(detail = 'studio') {
       {
         id: 'housing',
         builder: 'finnedHousing',
-        parameters: {},
+        parameters:
+          detail === 'studio'
+            ? {
+                housingProfile: [
+                  [0.82, -1.23],
+                  [1.015, -1.23],
+                  [1.049, -1.209],
+                  [1.076, -1.16],
+                  [1.076, -1.104],
+                  [1.055, -1.065],
+                  [1.017, -1.008],
+                  [0.997, -0.94],
+                  [0.997, 0.87],
+                  [1.003, 0.95],
+                  [1.036, 1.012],
+                  [1.068, 1.061],
+                  [1.073, 1.127],
+                  [1.058, 1.172],
+                  [1.02, 1.21],
+                  [0.82, 1.21],
+                  [0.82, -1.23],
+                ],
+              }
+            : {},
         position: [0, 0, 0],
         spread: [0, 0, 0],
         concept: 'w22-housing',

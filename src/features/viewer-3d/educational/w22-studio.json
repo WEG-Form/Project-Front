@@ -2,10 +2,10 @@
   "id": "w22-educational",
   "name": "W22",
   "classification": "EDUCATIONAL",
-  "revision": "2",
-  "glbSha256": "a0147bcb1c1427f3071afa4d2be7da0eff38ed1bfb4c9125fe9cdb725e36675f",
-  "bytes": 2646760,
-  "triangles": 63872,
+  "revision": "3",
+  "glbSha256": "8898cc6d2083578b1d87e4dc9c874857f1603f9d8e9531424fbce9353e669368",
+  "bytes": 3136744,
+  "triangles": 72460,
   "meshes": 36,
   "components": [
     {
@@ -14,7 +14,7 @@
       "name": "housing",
       "spread": [0, 0, 0],
       "concept": "w22-housing",
-      "materials": ["paint", "rim"],
+      "materials": ["paint", "steel", "rim"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -131,7 +131,7 @@
       "name": "fan-cover",
       "spread": [3.25, 0, 0],
       "concept": "w22-fan-cover",
-      "materials": ["paint", "rim", "steel"],
+      "materials": ["paint", "steel"],
       "originalTransform": {
         "position": [1.83, 0, 0],
         "quaternion": [0, 0, 0, 1],

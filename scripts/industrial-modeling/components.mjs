@@ -1,8 +1,9 @@
 import { Shape } from 'three'
 import {
-  castFin,
+  castFins,
+  compactFanCover,
   liftingEye,
-  rearGrille,
+  nameplateSeat,
   shield,
   terminalDetail,
 } from '../w22StudioGeometry.mjs'
@@ -78,27 +79,28 @@ export function finnedHousing(
       64,
     ),
   )
-  const fin = studio
-    ? castFin()
-    : foil(
-        [
-          [-1.08, 0.98],
-          [-0.96, 1.105],
-          [-0.65, 1.14],
-          [0.69, 1.14],
-          [1.04, 1.05],
-          [1.09, 0.98],
-        ],
-        0.062,
-        0.013,
-      ).translate(0, 0, -0.031)
-  const fins = count(finCount ?? (studio ? 30 : 24), 'fin count')
-  for (let i = 0; i < fins; i++) {
-    const angle = (circle * (i + 0.5)) / fins
-    if (Math.cos(angle) > -0.84 && (!studio || Math.cos(angle) < 0.94))
-      add('paint', fin.clone().rotateX(angle))
+  const fins = count(finCount ?? (studio ? 44 : 24), 'fin count')
+  if (studio) {
+    castFins(add, fins)
+  } else {
+    const fin = foil(
+      [
+        [-1.08, 0.98],
+        [-0.96, 1.105],
+        [-0.65, 1.14],
+        [0.69, 1.14],
+        [1.04, 1.05],
+        [1.09, 0.98],
+      ],
+      0.062,
+      0.013,
+    ).translate(0, 0, -0.031)
+    for (let i = 0; i < fins; i++) {
+      const angle = (circle * (i + 0.5)) / fins
+      if (Math.cos(angle) > -0.84) add('paint', fin.clone().rotateX(angle))
+    }
+    fin.dispose()
   }
-  fin.dispose()
   mountingBase(add, { detail, spacing: baseSpacing })
   add(
     'paint',
@@ -107,7 +109,15 @@ export function finnedHousing(
       .translate(-0.18, 1.04, 0.1),
   )
   if (studio) {
+    // The cast pedestal bridges the barrel and the terminal saddle.
+    add(
+      'paint',
+      extrude(rectangularProfile(1.02, 0.61, 0.09), 0.18, 0.035)
+        .rotateX(-Math.PI / 2)
+        .translate(-0.18, 0.91, 0.1),
+    )
     liftingEye(add)
+    nameplateSeat(add)
     add('rim', ring(0.835, 1.044, 0.032, 0.007, 64).translate(-1.218, 0, 0))
     add('rim', ring(0.835, 1.044, 0.032, 0.007, 64).translate(1.188, 0, 0))
   }
@@ -240,8 +250,10 @@ export function radialFan(add, { detail = 'studio', bladeCount = 9 } = {}) {
   )
 }
 export function fanGuard(add, { detail = 'studio' } = {}) {
-  const studio = detail === 'studio'
-
+  if (detail === 'studio') {
+    compactFanCover(add)
+    return
+  }
   add(
     'paint',
     revolution(
@@ -262,27 +274,24 @@ export function fanGuard(add, { detail = 'studio' } = {}) {
       64,
     ),
   )
-  if (studio) rearGrille(add)
-  else {
-    const grill = new Shape()
-    grill.absarc(0, 0, 0.91, 0, circle)
-    for (const [count, radius, bore] of [
-      [8, 0.293, 0.053],
-      [16, 0.493, 0.064],
-      [22, 0.72, 0.073],
-    ]) {
-      for (let i = 0; i < count; i++) {
-        const angle = (circle * (i + 0.5)) / count
-        drill(grill, radius * Math.cos(angle), radius * Math.sin(angle), bore)
-      }
+  const grill = new Shape()
+  grill.absarc(0, 0, 0.91, 0, circle)
+  for (const [count, radius, bore] of [
+    [8, 0.293, 0.053],
+    [16, 0.493, 0.064],
+    [22, 0.72, 0.073],
+  ]) {
+    for (let i = 0; i < count; i++) {
+      const angle = (circle * (i + 0.5)) / count
+      drill(grill, radius * Math.cos(angle), radius * Math.sin(angle), bore)
     }
-    add(
-      'rim',
-      extrude(grill, 0.044, 0, 5)
-        .rotateY(Math.PI / 2)
-        .translate(0.223, 0, 0),
-    )
   }
+  add(
+    'rim',
+    extrude(grill, 0.044, 0, 5)
+      .rotateY(Math.PI / 2)
+      .translate(0.223, 0, 0),
+  )
   radials(5, fastener(0.047).translate(0.268, 0.973, 0), (bolt) =>
     add('steel', bolt),
   )

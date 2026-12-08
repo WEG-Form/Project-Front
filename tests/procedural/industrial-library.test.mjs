@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { Box3 } from 'three'
+import { Box3, Raycaster, Vector3 } from 'three'
 import {
   buildMotor,
   validateMotorDefinition,
@@ -37,6 +37,36 @@ for (const detail of ['baseline', 'studio']) {
     )
   })
 }
+
+test('leaves the compact fan intake open between the stamped webs', () => {
+  const definition = w22Definition('studio')
+  definition.components = definition.components.filter(
+    (part) => part.id === 'fan-cover',
+  )
+  const built = buildMotor(definition)
+  try {
+    built.root.updateMatrixWorld(true)
+    const ray = new Raycaster(new Vector3(4, 0, 0), new Vector3(-1, 0, 0))
+    for (const [y, z] of [
+      [0, 0],
+      [0.29, -0.145],
+      [-0.435, 0.29],
+    ]) {
+      ray.ray.origin.set(4, y, z)
+      assert.equal(ray.intersectObject(built.root).length, 0)
+    }
+    for (const [y, z] of [
+      [0.0725, 0],
+      [0, 0.0725],
+      [0.9, 0],
+    ]) {
+      ray.ray.origin.set(4, y, z)
+      assert.ok(ray.intersectObject(built.root).length > 0)
+    }
+  } finally {
+    built.dispose()
+  }
+})
 
 test('rejects invalid geometry before mesh allocation', () => {
   for (const operation of [

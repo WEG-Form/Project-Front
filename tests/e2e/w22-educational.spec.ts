@@ -28,7 +28,7 @@ test('opens and operates the educational W22 independently of the official CAD c
     viewer.getByText('Modelo educativo com proporções ilustrativas.', {
       exact: false,
     }),
-  ).toBeVisible()
+  ).toHaveCount(0)
   await expect(viewer.locator('.component-panel ul button')).toHaveCount(12)
 
   const mode = viewer.getByRole('button', { name: 'Transparente', exact: true })

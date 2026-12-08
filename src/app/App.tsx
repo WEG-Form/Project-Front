@@ -1,7 +1,6 @@
 import {
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   ClipboardList,
   Globe2,
   Layers3,
@@ -21,6 +20,7 @@ import {
   wegCadLibrary,
   wegProduct,
 } from './references'
+import { PageScrollbar } from './PageScrollbar'
 import { MotorViewer } from '../features/viewer-3d/MotorViewer'
 import { CadLibrary } from '../features/viewer-3d/CadLibrary'
 import {
@@ -72,11 +72,6 @@ function PreferenceSelect<Value extends string>({
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="preference-chevron"
-        size={14}
-        aria-hidden="true"
-      />
     </label>
   )
 }
@@ -331,6 +326,7 @@ export function App() {
           <span>{t.projectFoot}</span>
         </div>
       </footer>
+      <PageScrollbar />
     </div>
   )
 }

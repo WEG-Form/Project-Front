@@ -5,6 +5,8 @@ import '@fontsource-variable/inter'
 import { App } from './app/App'
 import { PreferencesProvider } from './app/PreferencesProvider'
 import './styles/globals.css'
+import './styles/controls.css'
+import './styles/workspace.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('FORM root element is missing')

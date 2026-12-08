@@ -258,7 +258,7 @@ test('shows verified family records in both languages and keeps the panel outsid
 
   const start = await stage.boundingBox()
   await panel
-    .getByRole('button', { name: 'Inspeção técnica', expanded: true })
+    .getByRole('button', { name: 'Recolher Inspeção técnica', exact: true })
     .click()
   await expect(
     panel.getByRole('heading', { name: 'Estator bobinado' }),
@@ -267,8 +267,8 @@ test('shows verified family records in both languages and keeps the panel outsid
     width: start?.width,
     height: start?.height,
   })
-  await panel
-    .getByRole('button', { name: 'Inspeção técnica', expanded: false })
+  await viewer
+    .getByRole('button', { name: 'Informações técnicas', expanded: false })
     .click()
   await expect(
     panel.getByRole('heading', { name: 'Estator bobinado' }),

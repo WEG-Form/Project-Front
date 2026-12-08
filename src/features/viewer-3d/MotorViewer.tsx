@@ -1,4 +1,12 @@
-import { Box, ChevronDown, Info, PanelLeft, Upload, X } from 'lucide-react'
+import {
+  Box,
+  Info,
+  Maximize2,
+  Minimize2,
+  PanelLeft,
+  Upload,
+  X,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   Component,
@@ -10,11 +18,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { controlMessages } from '../../locales/controlMessages'
+import { PanelResizeHandle } from './PanelResizeHandle'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { inspectionMessages } from '../../locales/inspectionMessages'
 import { viewerMessages } from '../../locales/viewerMessages'
-import { w22Messages, w22Part } from '../../locales/w22Messages'
+import { w22Part } from '../../locales/w22Messages'
 import type {
   CameraAction,
   CameraCommand,
@@ -65,6 +75,7 @@ export function LoadedViewer({
   const { locale, resolvedTheme, t } = usePreferences()
   const labels = viewerMessages[locale]
   const inspection = inspectionMessages[locale]
+  const controls = controlMessages[locale]
   const { capabilities } = asset
   const [selected, setSelected] = useState<string | null>(null)
   const [explosion, setExplosion] = useState(0)
@@ -72,17 +83,18 @@ export function LoadedViewer({
   const [transparent, setTransparent] = useState<ReadonlySet<string>>(new Set())
   const [isolated, setIsolated] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(true)
-  const [infoOpen, setInfoOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(true)
+  const [partsWidth, setPartsWidth] = useState(224)
+  const [infoWidth, setInfoWidth] = useState(288)
   const [navigation, setNavigation] = useState<NavigationMode>('orbit')
   const panelId = useId()
   const infoId = useId()
   const [fullscreen, setFullscreen] = useState(false)
-  const [fullscreenError, setFullscreenError] = useState(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(
     'loading',
   )
   const [command, setCommand] = useState<CameraCommand | null>(null)
-  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const onReady = useCallback(() => setStatus('ready'), [])
   const onFailure = useCallback(() => {
     setStatus('fallback')
@@ -94,7 +106,6 @@ export function LoadedViewer({
   const educationalPart = educational?.components.find(
     ({ id }) => id === selected,
   )
-  const educationLabels = w22Messages[locale]
   const lesson = educationalPart && w22Part(locale, educationalPart.id)
   const inspectionTitle = lesson?.[0] ?? component?.name ?? inspection.overview
   const active = status === 'ready'
@@ -102,22 +113,66 @@ export function LoadedViewer({
 
   useEffect(() => {
     const update = () =>
-      setFullscreen(document.fullscreenElement === section.current)
+      setFullscreen(document.fullscreenElement === stage.current)
     document.addEventListener('fullscreenchange', update)
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
 
   async function changeFullscreen() {
-    setFullscreenError(false)
+    if (fullscreen) {
+      if (document.fullscreenElement === stage.current)
+        await document.exitFullscreen()
+      setFullscreen(false)
+      return
+    }
+    setFullscreen(true)
     try {
-      if (fullscreen) await document.exitFullscreen()
-      else if (section.current?.requestFullscreen)
-        await section.current.requestFullscreen()
-      else setFullscreenError(true)
+      await stage.current?.requestFullscreen?.()
     } catch {
-      setFullscreenError(true)
+      // Keep the immersive viewport available when browser fullscreen is unavailable.
     }
   }
+
+  useEffect(() => {
+    if (!fullscreen) return
+    const previousOverflow = document.body.style.overflow
+    const previousFocus = document.activeElement
+    document.body.style.overflow = 'hidden'
+    stage.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement)
+        setFullscreen(false)
+      if (event.key !== 'Tab') return
+      const items = [
+        ...(stage.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href]',
+        ) ?? []),
+      ]
+      const first = items[0],
+        last = items.at(-1)
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === stage.current)
+      ) {
+        event.preventDefault()
+        last?.focus()
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          document.activeElement === stage.current)
+      ) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKey)
+      if (previousFocus instanceof HTMLElement) previousFocus.focus()
+    }
+  }, [fullscreen])
 
   function control(action: CameraAction, targetId?: string) {
     setCommand((current) => ({
@@ -142,11 +197,12 @@ export function LoadedViewer({
   useEffect(() => {
     if (!selected) return
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !event.defaultPrevented) clearSelection()
+      if (event.key === 'Escape' && !event.defaultPrevented && !fullscreen)
+        clearSelection()
     }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
-  }, [clearSelection, selected])
+  }, [clearSelection, selected, fullscreen])
 
   function selectPart(id: string | null) {
     if (!id || id === selected) {
@@ -212,13 +268,37 @@ export function LoadedViewer({
     )
   }
 
+  const modeControls = (
+    <ViewerModes
+      capabilities={capabilities}
+      hasSelection={Boolean(selected || isolated)}
+      canIsolateSelection={Boolean(
+        isolated || (selected && !hidden.has(selected)),
+      )}
+      status={status}
+      assembled={!explosion && !isolated && !transparent.size && !hidden.size}
+      explosion={explosion}
+      isolated={isolated !== null}
+      transparent={transparent.size > 0}
+      transparentHousing={Boolean(educational)}
+      setMode={setMode}
+      setExplosion={setExplosion}
+    />
+  )
+
   return (
     <section
-      ref={section}
       className="viewer-layout viewer-engineering"
+      style={
+        {
+          '--parts-size': `${partsWidth}px`,
+          '--info-size': `${infoWidth}px`,
+        } as CSSProperties
+      }
       data-asset-classification={educational?.classification}
       data-asset-revision={educational?.revision}
       data-panel={panelOpen ? 'open' : 'closed'}
+      data-info-panel={infoOpen ? 'open' : 'closed'}
       aria-label={t.explorer}
     >
       <div className="viewer-topbar">
@@ -250,7 +330,6 @@ export function LoadedViewer({
             {inspection.clear}
           </button>
         )}
-        {fullscreenError && <span role="status">{labels.fullscreenError}</span>}
       </div>
       <div className="viewer-card">
         {!asset.cad && !educational && (
@@ -267,7 +346,10 @@ export function LoadedViewer({
           </header>
         )}
         <div
+          ref={stage}
           className="viewer-stage"
+          tabIndex={-1}
+          data-fullscreen={fullscreen}
           data-model-status={status}
           data-selected={selected ?? ''}
           data-explosion={explosion}
@@ -312,6 +394,7 @@ export function LoadedViewer({
               changeFullscreen={() => void changeFullscreen()}
             />
           )}
+          {fullscreen && <div className="fullscreen-modes">{modeControls}</div>}
           <p className="stage-hint" role="status">
             {active ? (
               <>
@@ -329,23 +412,7 @@ export function LoadedViewer({
             )}
           </p>
         </div>
-        <ViewerModes
-          capabilities={capabilities}
-          hasSelection={Boolean(selected || isolated)}
-          canIsolateSelection={Boolean(
-            isolated || (selected && !hidden.has(selected)),
-          )}
-          status={status}
-          assembled={
-            !explosion && !isolated && !transparent.size && !hidden.size
-          }
-          explosion={explosion}
-          isolated={isolated !== null}
-          transparent={transparent.size > 0}
-          transparentHousing={Boolean(educational)}
-          setMode={setMode}
-          setExplosion={setExplosion}
-        />
+        {!fullscreen && modeControls}
         {status === 'fallback' &&
           asset.cad &&
           asset.cad.engineering?.accuracy !== 'synthetic' && (
@@ -357,14 +424,39 @@ export function LoadedViewer({
       </div>
       <aside
         className="component-panel"
+        data-expanded={partsWidth > 224}
         id={panelId}
         hidden={!panelOpen}
         aria-label={asset.cad || educational ? t.cadComponents : t.components}
       >
-        <h3>{asset.cad || educational ? t.cadComponents : t.components}</h3>
-        {educational && (
-          <p className="cad-component-help">{educationLabels.status}</p>
-        )}
+        <header className="viewer-panel-header">
+          <h3>{asset.cad || educational ? t.cadComponents : t.components}</h3>
+          <button
+            type="button"
+            aria-label={`${partsWidth > 224 ? controls.reduce : controls.expand} ${t.cadComponents}`}
+            title={partsWidth > 224 ? controls.reduce : controls.expand}
+            onClick={() => setPartsWidth(partsWidth > 224 ? 224 : 336)}
+          >
+            {partsWidth > 224 ? (
+              <Minimize2 size={16} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={`${controls.collapse} ${t.cadComponents}`}
+            onClick={() => setPanelOpen(false)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </header>
+        <PanelResizeHandle
+          label={`${controls.resize} ${t.cadComponents}`}
+          value={partsWidth}
+          onChange={setPartsWidth}
+          side="left"
+        />
         {asset.cad?.engineering?.accuracy === 'synthetic' && (
           <p className="cad-component-help">{labels.synthetic}</p>
         )}
@@ -435,21 +527,38 @@ export function LoadedViewer({
       </aside>
       <aside
         className="viewer-inspection"
+        data-expanded={infoWidth > 288}
+        hidden={!infoOpen}
         data-open={infoOpen}
         aria-label={inspection.title}
       >
-        <header className="inspection-header">
-          <h3>
-            <button
-              type="button"
-              aria-expanded={infoOpen}
-              aria-controls={infoId}
-              onClick={() => setInfoOpen((current) => !current)}
-            >
-              {inspection.title}
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </h3>
+        <PanelResizeHandle
+          label={`${controls.resize} ${inspection.title}`}
+          value={infoWidth}
+          onChange={setInfoWidth}
+          side="right"
+        />
+        <header className="inspection-header viewer-panel-header">
+          <h3>{inspection.title}</h3>
+          <button
+            type="button"
+            aria-label={`${infoWidth > 288 ? controls.reduce : controls.expand} ${inspection.title}`}
+            title={infoWidth > 288 ? controls.reduce : controls.expand}
+            onClick={() => setInfoWidth(infoWidth > 288 ? 288 : 400)}
+          >
+            {infoWidth > 288 ? (
+              <Minimize2 size={16} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={`${controls.collapse} ${inspection.title}`}
+            onClick={() => setInfoOpen(false)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </header>
         <div className="viewer-info" id={infoId} hidden={!infoOpen}>
           <h4 className="inspection-title">{inspectionTitle}</h4>

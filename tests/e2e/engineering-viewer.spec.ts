@@ -309,7 +309,7 @@ for (const id of ['od5-b3', 'od5-b14-ft65', 'ep02-kk-b3', 'odg5-fb30']) {
     await expect(
       page.getByText('Registro do modelo · ' + entry?.name, { exact: true }),
     ).toBeVisible()
-    for (const name of ['Explodido', 'Isolado', 'Corte', 'Transparente']) {
+    for (const name of ['Explodido', 'Isolado', 'Transparente']) {
       const mode = page.getByRole('button', { name, exact: true })
       await expect(mode).toHaveAttribute('aria-disabled', 'true')
       await expect(mode).toHaveAccessibleDescription(

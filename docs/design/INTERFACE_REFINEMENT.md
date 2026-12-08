@@ -1,0 +1,30 @@
+# Interface refinement — 2026-12-08
+
+`GATE: OFF (no build active)` is the design skill's result: this repository has no active skill build marker. The application is verified through its own frontend gate, real Chrome tests, screenshot review and API smoke checks. No marketing-page scaffolding or new design system was added.
+
+## Resulting behavior
+
+- Every route uses the same responsive page gutter and available width, including the header. Viewer pages, catalog, search, part exploration, comparison and reference pages align during navigation. Text descriptions retain readable line lengths.
+- The exact educational status paragraph supplied in the screenshot is removed from both dictionaries and every UI use. Educational classification, verified-source boundaries, measurement limitations and model metadata remain intact.
+- Selectors share padded triggers, inset chevrons, rounded menus, selected-option checkmarks, hover/focus states and opening/closing transitions. Preference icons stay inside the control. Native selection semantics, keyboard behavior and existing form handling remain. Supporting browsers use customizable select styling; other browsers retain a styled native trigger and platform picker. [Customizable select reference](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select)
+- The English-learning project's scrollbar pattern is adapted to FORM: rounded slim thumbs, transparent tracks, hover emphasis, a page rail that appears near the pointer, keyboard/drag navigation and touch behavior. Colors use FORM's existing theme tokens; labels are bilingual. Internal panels and menus share the slim scrollbar finish.
+- Component and inspection sidebars have independent expand/reduce and collapse buttons. On desktop, separators resize them using pointer drag or arrow/Home/End keys. Tablet/phone layout keeps panels outside the canvas and supports expanding overflowing panel content. Opening a selection keeps the canvas mounted and preserves camera/selection/explosion behavior. The inspection panel initially shows useful overview/source information.
+- Fullscreen targets the motor stage itself, with camera tools, assembly modes and progressive explosion controls. Sidebars, navigation and other page content remain outside the fullscreen element. Exit preserves the scene, selection and explosion level. A viewport-filling fallback remains available when browser fullscreen is denied. Escape/focus handling and body scrolling are restored on exit.
+- Part exploration groups search and filters into a spacious responsive panel, with persistent field labels and a clear-filters action. Narrow layouts stack controls; desktop filters use aligned columns rather than cramped flex rows.
+- Comparison presents three distinct selection slots, individual removal, clear-all, a selected-count summary and all-characteristics/differences-only views. The table has readable column spacing, sticky row labels for horizontal mobile scrolling, source records and the existing exact-configuration compatibility workflow. Differences require one verified value per column with matching configuration, revision and units. Missing, pending, ambiguous or differently scoped values are not promoted into a comparable difference.
+
+## Section mode and Explorer
+
+The previous Section/Corte control was always unavailable: no current model enables `sectionView`, and its handler never performed a cut. The unavailable button is removed. No geometry clipping or manufacturing/sectioning claim is introduced. A real section view would need a defined clipping interaction and appropriate validated geometry.
+
+The separate Explorer route still provides local GLB import and W22 document/reference content, which the home viewer does not fully replace. Its route and functionality remain available. Recommendation: consolidate those useful functions into the main viewer before removing the second 3D destination. The request asked for an assessment, not deletion of this route.
+
+## Evidence and checks
+
+Local evidence is Git-ignored under workspace `.harness/logs/interface/`. Before/preview/final captures cover the viewer, language menu, parts, comparison and catalog in dark/light themes at desktop, tablet and phone sizes. The four new browser cases check consistent route gutters, real menu interaction and contained icons, independent panel expansion/keyboard resizing, motor-only fullscreen/state preservation and comparison removal/filter controls. Additional unit cases verify documentary comparison boundaries.
+
+The first complete preview run passed 38/40. One existing test was updated for the new explicit panel-collapse/reopen controls. The mobile accessibility finding exposed a sticky toolbar covering a camera target; the toolbar now remains in normal document flow on small screens. Both cases passed on the focused recheck. The CSS selector for an open native picker was also expressed as `select:open::picker(select)` for compatibility with the installed production minifier; no dependency change or validation bypass was required.
+
+The final production run passed all 40 Chrome cases, including real popup animation, pointer/keyboard sidebar resizing and fullscreen stage/state assertions. A preceding camera-image timing failure passed in isolation and in that final complete run. Formatting, lint, TypeScript/build, all 16 Vitest plus nine procedural tests and all four real-API smoke scripts passed. Gitleaks found no secrets across 183 eligible files; Trivy found zero high/critical findings in the rebuilt frontend image. The local frontend at port 4173 is updated. No push, PR or integration was performed.
+
+Model generation continues to reproduce both W22 assets/manifests byte-for-byte. No backend, CAD, generator, provenance or compatibility data was changed. Physical device testing and non-Chromium native picker rendering remain outside the local browser evidence. The existing large lazy-scene bundle warning and previously recorded low transitive npm advisory remain tracked. Final state and publication boundaries are recorded in `PROJECT_STATE.md`.

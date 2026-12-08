@@ -5,8 +5,6 @@ export const w22FamilyPoster =
 export const w22Messages = {
   'pt-BR': {
     title: 'W22 · Modelo educativo',
-    status:
-      'Modelo educativo com proporções ilustrativas. O catálogo identifica conceitos da família W22.',
     concept: 'Conceito no catálogo',
     reference: 'Vista explodida oficial da família W22',
     parts: {
@@ -62,8 +60,6 @@ export const w22Messages = {
   },
   'en-US': {
     title: 'W22 · Educational model',
-    status:
-      'Educational model with illustrative proportions. Catalog links identify W22 family concepts.',
     concept: 'Catalog concept',
     reference: 'Official W22 family exploded view',
     parts: {

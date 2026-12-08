@@ -61,6 +61,7 @@ export type ClaimRow = CatalogRow &
 
 export type ComponentRow = CatalogRow &
   EvidenceRow & {
+    description?: string | null
     family: string | null
     category: string
     kind: 'CONCEPT' | 'PART'

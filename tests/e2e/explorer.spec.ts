@@ -100,7 +100,7 @@ test('preferences apply at startup and persist without waiting for React', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('shows the WEG logo and keeps W22 references and GLB import on the overview', async ({
+test('shows the WEG logo and favicon and keeps W22 references and GLB import on the overview', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -119,6 +119,12 @@ test('shows the WEG logo and keeps W22 references and GLB import on the overview
     'background-color',
     'rgba(0, 0, 0, 0)',
   )
+  const favicon = await page
+    .locator('link[rel="icon"]')
+    .evaluate((link: HTMLLinkElement) => link.href)
+  const iconResponse = await page.request.get(favicon)
+  expect(iconResponse.ok()).toBe(true)
+  expect(iconResponse.headers()['content-type']).toContain('image/png')
   await expect(
     page.getByRole('heading', { name: 'Motores em 3D' }),
   ).toBeVisible()

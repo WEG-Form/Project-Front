@@ -28,17 +28,19 @@ const pt = {
   foundation: 'Fundação do projeto',
   scopeTitle: 'O que o FORM vai cobrir',
   scopeIntro:
-    'O MVP começa pela família W22. Esta etapa estabelece a navegação, os temas e a visualização de arquivos CAD autorizados.',
+    'O catálogo reúne motores de várias famílias da WEG. O visualizador 3D demonstra a família W22 com um modelo educativo.',
   nextTitle: 'Próximas funcionalidades',
   catalog: 'Catálogo técnico',
   catalogBody:
-    'Consultar configurações W22 e suas especificações com fonte e revisão.',
+    'Consultar produtos de várias famílias e suas especificações com fonte e revisão.',
   parts: 'Identificação de peças',
   partsBody: 'Buscar por nome, código ou descrição e comparar componentes.',
   references: 'Glossário e documentação',
   referencesBody:
     'Entender os termos técnicos e consultar as referências de engenharia.',
   publicData: 'Referências públicas',
+  demoAccessPolicy:
+    'Esta demonstração usa dados públicos da WEG. Se o FORM for aprovado como projeto oficial, a WEG poderá exigir autenticação para áreas e dados internos.',
   officialCatalog: 'Catálogo de motores W22',
   modelSource: 'Vista explodida da família W22 (PDF)',
   supplierCatalog: 'Ficha oficial do motor',
@@ -111,17 +113,19 @@ const en: Messages = {
   foundation: 'Project foundation',
   scopeTitle: 'What FORM will cover',
   scopeIntro:
-    'The MVP starts with the W22 family. This stage establishes navigation, themes, and a viewer for authorized CAD files.',
+    'The catalog covers several WEG motor families. The 3D viewer demonstrates the W22 family with an educational model.',
   nextTitle: 'Upcoming features',
   catalog: 'Technical catalog',
   catalogBody:
-    'Browse W22 configurations and view specifications with their source and revision.',
+    'Browse products from several families and view specifications with their source and revision.',
   parts: 'Part identification',
   partsBody: 'Find parts by name, code, or description and compare components.',
   references: 'Glossary and documentation',
   referencesBody:
     'Look up technical terms and consult the engineering references.',
   publicData: 'Public references',
+  demoAccessPolicy:
+    'This demo uses publicly available WEG data. If FORM becomes an official project, WEG may require authentication for internal areas and data.',
   officialCatalog: 'W22 motor catalog',
   modelSource: 'W22 family exploded view (PDF)',
   supplierCatalog: 'Official product page',

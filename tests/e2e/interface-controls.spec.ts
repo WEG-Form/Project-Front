@@ -9,28 +9,41 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
 })
 
-test('keeps page gutters consistent across the viewer and catalog routes', async ({
+test('keeps the navigation and page gutters fixed across routes', async ({
   page,
 }) => {
-  for (const width of [1440, 820, 390]) {
+  for (const width of [1440, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
     let expected: { x: number; width: number } | undefined
+    let expectedNav: { x: number; y: number; width: number } | undefined
     for (const route of [
       '/',
-      '/explorer',
       '/catalog',
+      '/explorer',
       '/parts',
       '/search',
       '/compare',
       '/scope',
     ]) {
-      await page.goto(route)
+      if (route === '/catalog') {
+        await page.locator('.main-nav a[href="/catalog"]').click()
+        await expect(page).toHaveURL(/\/catalog$/)
+      } else {
+        await page.goto(route)
+      }
+      await page.evaluate(() => document.fonts.ready)
       const bounds = await page.locator('main > .wrap').boundingBox()
-      expect(bounds).not.toBeNull()
-      if (!bounds) throw new Error('Missing page container')
+      const nav = await page.locator('.main-nav').boundingBox()
+      if (!bounds || !nav)
+        throw new Error('Missing page container or navigation')
       expected ??= bounds
+      expectedNav ??= nav
       expect(Math.abs(bounds.x - expected.x)).toBeLessThan(1)
       expect(Math.abs(bounds.width - expected.width)).toBeLessThan(1)
+      expect(Math.abs(nav.x - expectedNav.x)).toBeLessThan(1)
+      expect(Math.abs(nav.y - expectedNav.y)).toBeLessThan(1)
+      expect(Math.abs(nav.width - expectedNav.width)).toBeLessThan(1)
+      await expect(page.locator('.catalog-access-trigger')).toHaveCount(0)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width)

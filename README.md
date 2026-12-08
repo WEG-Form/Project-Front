@@ -6,6 +6,10 @@ This repository uses public GitHub hosting. Keep restricted CAD and industrial a
 
 The Vercel project builds from `main`. The routing configuration serves the
 React pages on direct visits and forwards catalog reads to the existing Render
-service. The public W22 viewer loads independently. On hosted catalog pages,
-readers enter the password configured in Render. The browser keeps the
-authenticated session in memory for the current page load.
+service. The demonstration catalog is publicly readable and uses sourced WEG product data.
+The public W22 viewer loads independently.
+
+To test the existing password gate for a restricted deployment, set
+`VITE_FORM_CATALOG_REQUIRE_PASSWORD=1` in the hosted build and select
+`FORM_ACCESS_MODE=hosted-catalog` in Render. A future official WEG project
+can adopt the access controls required for its internal data and users.

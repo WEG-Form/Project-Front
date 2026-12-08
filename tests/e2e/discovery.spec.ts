@@ -89,10 +89,7 @@ test('filters the catalog and keeps revision data separate from visual family re
   await page
     .getByRole('combobox', { name: 'Família', exact: true })
     .selectOption('w22')
-  await page
-    .getByRole('link', { name: /W22 IR3 Premium/ })
-    .first()
-    .click()
+  await page.locator(`a[href="${productUrl}"]`).click()
   await expect(page).toHaveURL(/\/catalog\/12218852/)
   await expect(page.getByText('3 cv', { exact: true })).toBeVisible()
   await expect(

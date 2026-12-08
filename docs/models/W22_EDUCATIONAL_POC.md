@@ -2,9 +2,7 @@
 
 The owner approved the W22 appearance before the 2026-12-08 library consolidation. The [industrial modeling library](INDUSTRIAL_MODELING_LIBRARY.md) preserves both canonical revisions byte-for-byte. Earlier pending visual-approval statements below describe the historical proof-of-concept gate.
 
-This report records revision 1. Select it with `/?w22=baseline` in the current viewer. [Revision 2 and Unity comparison](W22_UNITY_LAB.md)
-
-This report records revision 1. Select it with `/?w22=baseline` in the current viewer. [Revision 2 and Unity comparison](W22_UNITY_LAB.md)
+This report records revision 1, which remains reproducible through the authoring pipeline. Overview serves the studio revision. [Revision 2 and Unity comparison](W22_UNITY_LAB.md)
 
 The FORM home-page model selector includes **W22 · Educational model**. This is a proof of concept for teaching the layout of an induction motor. Its proportions, dimensions, fastener positions, winding pattern, lamination bands and disassembly offsets are illustrative. Its model data carries the `EDUCATIONAL` classification. Product configuration 12218852 retains its existing industrial record and pending CAD evidence. Part links use W22 family concepts with no fit, revision, service procedure or compatibility assertion.
 

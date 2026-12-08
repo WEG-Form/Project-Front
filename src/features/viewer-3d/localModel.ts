@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { applyCadFinish } from './cadFinish'
+import { applyW22Finish } from './educational/w22Finish'
 import { verifyGlb } from './glbValidation'
 import { industrialQuality } from './industrialMaterials'
 import { maximumGlbBytes, validateCadEntry } from './manifest'
@@ -296,6 +297,8 @@ async function parseModel(
         throw new Error('CAD dimensions do not match the reviewed geometry')
       }
     }
+    if (educational?.id === 'w22-educational' && educational.revision === '2')
+      applyW22Finish(scene)
     const quality = educational
       ? industrialQuality()
       : cad && !cad.engineering

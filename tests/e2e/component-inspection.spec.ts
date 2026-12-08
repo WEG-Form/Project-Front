@@ -8,7 +8,6 @@ async function w22(page: Page) {
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.getByLabel('Modelo CAD').selectOption('w22-educational')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
   const stage = viewer.locator('.viewer-stage')
   const canvas = viewer.locator('[data-model-status="ready"] canvas')

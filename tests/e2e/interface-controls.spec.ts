@@ -100,7 +100,6 @@ test('fits the component tree and opens separate inspection panels in fullscreen
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  await page.getByLabel('Modelo CAD').selectOption('w22-educational')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
   const stage = viewer.locator('.viewer-stage')
   await expect(stage).toHaveAttribute('data-model-status', 'ready', {
@@ -116,9 +115,13 @@ test('fits the component tree and opens separate inspection panels in fullscreen
   expect(
     await left.evaluate((panel) => panel.scrollWidth - panel.clientWidth),
   ).toBe(0)
-  expect((await left.boundingBox())!.height).toBeLessThan(
-    (await stage.boundingBox())!.height,
-  )
+  const workbench = (await viewer.boundingBox())!
+  for (const sidebar of [left, right]) {
+    const box = (await sidebar.boundingBox())!
+    expect(
+      Math.abs(workbench.y + workbench.height - (box.y + box.height) - 1),
+    ).toBeLessThan(1)
+  }
   await viewer
     .getByRole('button', { name: 'Ampliar Inspeção técnica', exact: true })
     .click()

@@ -11,10 +11,10 @@ import {
 
 const panels = [
   {
-    position: [-3.3, 4.8, 5.0],
-    size: [5.0, 3.2],
+    position: [-1.9, 5.4, 4.2],
+    size: [4.6, 2.65],
     color: '#fff3e0',
-    energy: 4.3,
+    energy: 4.9,
   },
   {
     position: [4.0, 2.0, 4.5],
@@ -26,13 +26,13 @@ const panels = [
     position: [-2.4, 4.1, -4.2],
     size: [4.6, 1.15],
     color: '#ecf4ff',
-    energy: 4.4,
+    energy: 5.2,
   },
   {
     position: [-6.0, 0.8, 0.7],
     size: [1.25, 4.6],
     color: '#fbfdff',
-    energy: 2.7,
+    energy: 3.1,
   },
   {
     position: [-5.0, -1.6, -4.4],
@@ -46,7 +46,7 @@ export function IndustrialEnvironment() {
   const { scene, gl, invalidate } = useThree()
   useEffect(() => {
     const studio = new Scene()
-    studio.background = new Color('#394353')
+    studio.background = new Color('#313844')
     const lamps = panels.map(({ position, size, color, energy }) => {
       const panel = new Mesh(
         new PlaneGeometry(...size),
@@ -87,21 +87,21 @@ export function IndustrialEnvironment() {
 export function IndustrialLights({ dark }: { dark: boolean }) {
   return (
     <>
-      <hemisphereLight args={['#edf2fa', '#8b807a', dark ? 0.13 : 0.19]} />
+      <hemisphereLight args={['#edf2fa', '#8b807a', dark ? 0.09 : 0.15]} />
       <directionalLight
         color="#fff1dc"
-        position={[-3.3, 4.8, 5.0]}
-        intensity={2.0}
+        position={[-1.9, 5.4, 4.2]}
+        intensity={2.6}
       />
       <directionalLight
         color="#e9efff"
         position={[4.0, 2.0, 4.5]}
-        intensity={0.43}
+        intensity={0.48}
       />
       <directionalLight
         color="#e2edff"
         position={[-2.4, 4.1, -4.2]}
-        intensity={1.6}
+        intensity={1.85}
       />
     </>
   )

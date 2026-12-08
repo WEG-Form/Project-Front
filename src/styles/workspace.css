@@ -84,6 +84,19 @@ button:active:not(:disabled) {
   .viewer-layout.viewer-engineering[data-info-panel='closed'] {
     --info-column: 0px;
   }
+  .viewer-engineering :is(.component-panel, .viewer-inspection) {
+    align-self: stretch;
+    min-height: 0;
+    max-height: none;
+    /* Let the viewer set the row height, even when a sidebar needs to scroll. */
+    contain: size;
+  }
+  .viewer-engineering .component-panel {
+    border-end-start-radius: 0.5rem;
+  }
+  .viewer-engineering .viewer-inspection {
+    border-end-end-radius: 0.5rem;
+  }
 }
 @media (max-width: 1100px) {
   .panel-resize {
@@ -146,6 +159,11 @@ button:active:not(:disabled) {
   align-items: center;
   gap: 0.5rem 1rem;
   min-width: 0;
+}
+.cad-current-model {
+  color: var(--foreground-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 .cad-library .cad-import {
   min-height: 2.75rem;

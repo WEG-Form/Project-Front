@@ -1,6 +1,6 @@
 # W22 high-fidelity production and Unity lab
 
-The target remains one educational W22. The proof of concept uses family references and illustrative dimensions, component counts and clearances. Product configuration 12218852 remains separate. The four manufacturer STEP-derived records remain in the same read-only catalog. The W22 asset is independently authored. Its predecessor remains reproducible and can be selected at `/?w22=baseline`.
+The target remains one educational W22. The proof of concept uses family references and illustrative dimensions, component counts and clearances. Product configuration 12218852 remains separate. The four manufacturer STEP-derived records remain in the same read-only API catalog. The W22 asset is independently authored. Overview serves the studio revision, and the predecessor remains reproducible through the authoring pipeline. The browser capture instructions below document the original comparison setup.
 
 ## References and diagnosis
 

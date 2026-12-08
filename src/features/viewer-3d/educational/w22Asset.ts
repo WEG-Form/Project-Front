@@ -1,5 +1,4 @@
 import type { Coordinates, EducationalEntry } from '../model'
-import manifest from './w22.json'
 import studio from './w22-studio.json'
 
 function coordinates(values: number[]): Coordinates {
@@ -8,7 +7,7 @@ function coordinates(values: number[]): Coordinates {
   return [values[0]!, values[1]!, values[2]!]
 }
 
-function entry(source: typeof manifest): EducationalEntry {
+function entry(source: typeof studio): EducationalEntry {
   return {
     ...source,
     classification: 'EDUCATIONAL',
@@ -30,14 +29,9 @@ function entry(source: typeof manifest): EducationalEntry {
   }
 }
 
-export function educationalW22(baseline: boolean) {
-  return baseline
-    ? {
-        entry: entry(manifest),
-        url: new URL('./w22.glb', import.meta.url).href,
-      }
-    : {
-        entry: entry(studio),
-        url: new URL('./w22-studio.glb', import.meta.url).href,
-      }
+export function educationalW22() {
+  return {
+    entry: entry(studio),
+    url: new URL('./w22-studio.glb', import.meta.url).href,
+  }
 }

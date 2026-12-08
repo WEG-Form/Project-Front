@@ -17,7 +17,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { usePreferences } from './PreferencesProvider'
 import { locales, themes } from './preferences'
@@ -28,6 +28,13 @@ import {
   wegProduct,
 } from './references'
 import { PageScrollbar } from './PageScrollbar'
+import { CatalogAccess } from '../features/discovery/CatalogAccess'
+import {
+  catalogAuthorization,
+  hostedCatalog,
+  subscribeCatalogSession,
+} from '../features/discovery/catalogSession'
+import { catalogAccessMessages } from '../locales/catalogAccessMessages'
 import { CadLibrary } from '../features/viewer-3d/CadLibrary'
 import {
   ProductCatalog,
@@ -82,7 +89,7 @@ function PreferenceSelect<Value extends string>({
   )
 }
 
-function Header() {
+function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
   const { t, locale, theme, changeLocale, changeTheme } = usePreferences()
   const discovery = discoveryMessages[locale]
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
@@ -91,13 +98,15 @@ function Header() {
     <header className="app-header">
       <div className="wrap header-inner">
         <Link to="/" className="brand">
-          <img
-            className="weg-logo"
-            src="/weg.png"
-            alt="WEG"
-            width={122}
-            height={85}
-          />
+          {!hostedCatalog && (
+            <img
+              className="weg-logo"
+              src="/weg.png"
+              alt="WEG"
+              width={122}
+              height={85}
+            />
+          )}
           <span className="wordmark">Form</span>{' '}
           <span className="brand-label">{t.brand}</span>
         </Link>
@@ -120,6 +129,7 @@ function Header() {
           </NavLink>
         </nav>
         <div className="preferences">
+          {showCatalogAccess && <CatalogAccess />}
           <PreferenceSelect
             label={t.language}
             value={locale}
@@ -267,8 +277,16 @@ function ExplorerRedirect() {
 }
 
 export function App() {
-  const { t } = usePreferences()
+  const { t, locale } = usePreferences()
   const { pathname } = useLocation()
+  const authorization = useSyncExternalStore(
+    subscribeCatalogSession,
+    catalogAuthorization,
+  )
+  const catalogLocked =
+    hostedCatalog &&
+    !authorization &&
+    /^\/(catalog|parts|search|identify|compare|glossary)(\/|$)/.test(pathname)
   const previousPath = useRef(pathname)
   const main = useRef<HTMLElement>(null)
 
@@ -283,30 +301,38 @@ export function App() {
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
-      <Header />
+      <Header showCatalogAccess={hostedCatalog && !catalogLocked} />
       <main id="main" tabIndex={-1} ref={main}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/explorer" element={<ExplorerRedirect />} />
-          <Route path="/scope" element={<Scope />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/catalog" element={<ProductCatalog />} />
-          <Route path="/catalog/:code" element={<ProductDetails />} />
-          <Route path="/parts" element={<PartsExplorer />} />
-          <Route path="/parts/:code" element={<PartDetails />} />
-          <Route path="/identify" element={<GuidedIdentification />} />
-          <Route path="/compare" element={<ComparisonPage />} />
-          <Route path="/glossary" element={<GlossaryPage />} />
-          <Route
-            path="*"
-            element={
-              <div className="wrap inner-page">
-                <h1>{t.notFound}</h1>
-                <Link to="/">{t.back}</Link>
-              </div>
-            }
-          />
-        </Routes>
+        {catalogLocked ? (
+          <section className="wrap inner-page">
+            <h1>{catalogAccessMessages[locale].heading}</h1>
+            <p>{catalogAccessMessages[locale].locked}</p>
+            <CatalogAccess labeled />
+          </section>
+        ) : (
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explorer" element={<ExplorerRedirect />} />
+            <Route path="/scope" element={<Scope />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/catalog" element={<ProductCatalog />} />
+            <Route path="/catalog/:code" element={<ProductDetails />} />
+            <Route path="/parts" element={<PartsExplorer />} />
+            <Route path="/parts/:code" element={<PartDetails />} />
+            <Route path="/identify" element={<GuidedIdentification />} />
+            <Route path="/compare" element={<ComparisonPage />} />
+            <Route path="/glossary" element={<GlossaryPage />} />
+            <Route
+              path="*"
+              element={
+                <div className="wrap inner-page">
+                  <h1>{t.notFound}</h1>
+                  <Link to="/">{t.back}</Link>
+                </div>
+              }
+            />
+          </Routes>
+        )}
       </main>
       <footer className="app-footer">
         <div className="wrap footer-inner">

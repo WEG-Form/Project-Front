@@ -1,5 +1,7 @@
 # W22 educational procedural model
 
+The owner approved the W22 appearance before the 2026-12-08 library consolidation. The [industrial modeling library](INDUSTRIAL_MODELING_LIBRARY.md) preserves both canonical revisions byte-for-byte. Earlier pending visual-approval statements below describe the historical proof-of-concept gate.
+
 This report records revision 1. Select it with `/?w22=baseline` in the current viewer. [Revision 2 and Unity comparison](W22_UNITY_LAB.md)
 
 This report records revision 1. Select it with `/?w22=baseline` in the current viewer. [Revision 2 and Unity comparison](W22_UNITY_LAB.md)
@@ -26,7 +28,7 @@ The manifest records each component's stable ID, node path, assembled transform,
 
 ## Reproduction
 
-From the repository root, `npm --prefix frontend run model:generate` rebuilds the existing fixtures and `Project-Front/src/features/viewer-3d/educational/w22.glb` plus `w22.json`. `npm --prefix frontend run model:check` verifies byte-for-byte reproducibility. The loader checks the asset hash, length, bounded GLB structure, triangle count, node paths, unique ownership and assembled transforms. Open the local FORM, choose the educational W22 in the model selector, then choose a component or viewer mode.
+From the workspace root, `npm --prefix Project-Front run model:generate` rebuilds the existing fixtures and both W22 GLB/manifest revisions. `npm --prefix Project-Front run model:check` verifies byte-for-byte reproducibility. From the frontend repository itself, omit `--prefix Project-Front`. The loader checks the asset hash, length, bounded GLB structure, triangle count, node paths, unique ownership and assembled transforms. Open the local FORM, choose the educational W22 in the model selector, then choose a component or viewer mode.
 
 Run `node Project-Front/scripts/capture-w22-educational.mjs` against the local Compose stack for browser captures and performance data under ignored `.harness/logs/w22-procedural/`. Public-source photographs and Unity screenshots appear only in the local comparison. In the absence of controlled CAD and drawing evidence, approve this asset only for the intended educational presentation.
 

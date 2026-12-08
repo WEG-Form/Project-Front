@@ -84,7 +84,7 @@ export function setFinishUv(geometry, material) {
   return faceGeometry
 }
 
-export function embedIndustrialMaps(file) {
+export function embedIndustrialMaps(file, overrides = {}) {
   const length = file.readUInt32LE(12)
   const content = JSON.parse(file.subarray(20, 20 + length))
   const source = file.subarray(28 + length)
@@ -146,7 +146,8 @@ export function embedIndustrialMaps(file) {
       index: paint ? 0 : 1,
       scale: paint ? 0.54 : 0.34,
     }
-    material.pbrMetallicRoughness.roughnessFactor = 1
+    material.pbrMetallicRoughness.roughnessFactor =
+      overrides[material.name]?.roughness ?? 1
     material.pbrMetallicRoughness.metallicRoughnessTexture = {
       index: paint ? 2 : 3,
     }

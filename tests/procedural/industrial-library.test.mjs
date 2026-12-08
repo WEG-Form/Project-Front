@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { Box3 } from 'three'
+import {
+  buildMotor,
+  validateMotorDefinition,
+} from '../../scripts/industrial-modeling/assembly.mjs'
+import {
+  generateMotor,
+  validateGeneratedManifest,
+} from '../../scripts/industrial-modeling/export.mjs'
+import { createIndustrialMaterials } from '../../scripts/industrial-modeling/materials.mjs'
+import { w22Definition } from '../../scripts/industrial-modeling/w22.definition.mjs'
+import {
+  box,
+  curvedTube,
+  foil,
+  radials,
+  rectangularProfile,
+  ring,
+  steppedShaft,
+} from '../../scripts/motorGeometry.mjs'
+
+for (const detail of ['baseline', 'studio']) {
+  test(`reproduces the approved ${detail} GLB and existing manifest exactly`, async () => {
+    const result = await generateMotor(w22Definition(detail))
+    const name = detail === 'studio' ? 'w22-studio' : 'w22'
+    const root = new URL(
+      '../../src/features/viewer-3d/educational/',
+      import.meta.url,
+    )
+    assert.deepEqual(result.glb, readFileSync(new URL(`${name}.glb`, root)))
+    assert.deepEqual(
+      result.manifest,
+      JSON.parse(readFileSync(new URL(`${name}.json`, root))),
+    )
+  })
+}
+
+test('rejects invalid geometry before mesh allocation', () => {
+  for (const operation of [
+    () => ring(1, 0.5, 0.2),
+    () => ring(0.2, 0.4, 0.01, 0.03),
+    () => ring(-1, 1, 0.1),
+    () => ring(0, 1e-300, 0.1),
+    () => ring(0.1, 1, Infinity),
+    () =>
+      steppedShaft([
+        [0.2, 1],
+        [0.3, 0],
+      ]),
+    () => rectangularProfile(1, 1, 0.6),
+    () =>
+      curvedTube(
+        [
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+        0.1,
+      ),
+    () => box(0, 0, NaN, 1, 1, 1),
+    () =>
+      foil(
+        [
+          [0, 0],
+          [2, 2],
+          [0, 2],
+          [1, 0],
+        ],
+        0.1,
+      ),
+    () => radials(0, null, () => {}),
+  ])
+    assert.throws(operation, /Invalid industrial model/)
+})
+
+test('rejects invalid identity, hierarchy, transforms, parameters and accuracy claims', () => {
+  for (const mutate of [
+    (d) => {
+      d.components[1].id = d.components[0].id
+    },
+    (d) => {
+      d.components[0].parentId = 'missing'
+    },
+    (d) => {
+      d.groups = [
+        { id: 'a', parentId: 'b' },
+        { id: 'b', parentId: 'a' },
+      ]
+    },
+    (d) => {
+      d.components[0].quaternion = [0, 0, 0, 0]
+    },
+    (d) => {
+      d.components[0].scale = [1, 0, 1]
+    },
+    (d) => {
+      d.components[0].parameters = { fins: 12 }
+    },
+    (d) => {
+      d.accuracy.dimensions = 'verified'
+    },
+    (d) => {
+      d.capabilities.verifiedMeasurements = true
+    },
+    (d) => {
+      d.references[0].url = 'http://example.org/source'
+    },
+  ]) {
+    const definition = w22Definition()
+    mutate(definition)
+    assert.throws(
+      () => validateMotorDefinition(definition),
+      /Invalid industrial model/,
+    )
+  }
+})
+
+test('varies repetition independently without changing the approved default recipe', () => {
+  const definition = w22Definition('baseline')
+  const original = structuredClone(definition)
+  const approved = buildMotor(definition)
+  definition.components.find(
+    (node) => node.id === 'fan',
+  ).parameters.bladeCount = 6
+  const variant = buildMotor(definition)
+  try {
+    assert.ok(variant.triangles < approved.triangles)
+    assert.deepEqual(
+      variant.components.map((node) => node.id),
+      approved.components.map((node) => node.id),
+    )
+    assert.deepEqual(w22Definition('baseline'), original)
+    definition.components[0].parameters.finCount = 0
+    assert.throws(() => buildMotor(definition), /fin count/)
+  } finally {
+    approved.dispose()
+    variant.dispose()
+  }
+})
+
+test('exports nested groups, component pivots, proportions, poses and material mappings', async () => {
+  const definition = w22Definition('baseline')
+  definition.groups = [
+    { id: 'outer', position: [2, 0, 0] },
+    { id: 'inner', parentId: 'outer' },
+  ]
+  definition.components = [
+    {
+      ...definition.components[4],
+      parentId: 'inner',
+      position: [0, 1, 0],
+      pivot: [0.1, 0, 0],
+      scale: [2, 1, 1],
+      quaternion: [0, 0, Math.SQRT1_2, Math.SQRT1_2],
+      materials: { steel: 'brass' },
+    },
+  ]
+  const result = await generateMotor(definition)
+  assert.equal(result.manifest.components[0].sourcePath, '0.0.0.0')
+  assert.deepEqual(
+    result.manifest.components[0].originalTransform.scale,
+    [2, 1, 1],
+  )
+  assert.ok(result.manifest.components[0].materials.includes('brass'))
+  const built = buildMotor(definition)
+  try {
+    built.root.updateMatrixWorld(true)
+    const bounds = new Box3().setFromObject(built.root)
+    assert.ok(!bounds.isEmpty() && Number.isFinite(bounds.max.x))
+  } finally {
+    built.dispose()
+  }
+})
+
+test('rejects a roundtrip which strips component metadata or changes material ownership', async () => {
+  const { glb, manifest } = await generateMotor(w22Definition('baseline'))
+  const stripped = structuredClone(manifest)
+  stripped.components[0].id = 'lost-by-exporter'
+  assert.throws(() => validateGeneratedManifest(glb, stripped), /ownership/)
+  const changed = structuredClone(manifest)
+  changed.components[0].materials = []
+  assert.throws(
+    () => validateGeneratedManifest(glb, changed),
+    /material boundary/,
+  )
+  assert.throws(
+    () => validateGeneratedManifest(glb.subarray(0, -4), manifest),
+    /checksum and length/,
+  )
+})
+
+test('validates PBR variants and preserves studio roughness overrides through export', async () => {
+  for (const override of [
+    { paint: { roughness: 2 } },
+    { typo: {} },
+    { steel: { metalness: NaN } },
+    { paint: { color: -1 } },
+  ])
+    assert.throws(
+      () => createIndustrialMaterials('studio', override),
+      /Invalid industrial model/,
+    )
+  const definition = w22Definition()
+  definition.components = [definition.components[4]]
+  definition.materials = { polished: { color: 0x8899aa, roughness: 0.7 } }
+  const { glb } = await generateMotor(definition)
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)))
+  assert.equal(
+    json.materials.find((m) => m.name === 'polished').pbrMetallicRoughness
+      .roughnessFactor,
+    0.7,
+  )
+  definition.components[0].materials = { steel: 'missing' }
+  assert.throws(() => buildMotor(definition), /component material/)
+})
+
+test('stops over-budget assemblies and rejects unused material mapping typos', () => {
+  const definition = w22Definition('baseline')
+  const bearing = definition.components[4]
+  definition.components = Array.from({ length: 24 }, (_, i) => ({
+    ...bearing,
+    id: `bearing-${i}`,
+  }))
+  assert.throws(() => buildMotor(definition), /assembly budget/)
+  definition.components = [{ ...bearing, materials: { typo: 'steel' } }]
+  assert.throws(() => buildMotor(definition), /component material mapping/)
+})

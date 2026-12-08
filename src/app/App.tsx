@@ -32,6 +32,7 @@ import { CatalogAccess } from '../features/discovery/CatalogAccess'
 import {
   catalogAuthorization,
   hostedCatalog,
+  staticViewer,
   subscribeCatalogSession,
 } from '../features/discovery/catalogSession'
 import { catalogAccessMessages } from '../locales/catalogAccessMessages'
@@ -98,7 +99,7 @@ function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
     <header className="app-header">
       <div className="wrap header-inner">
         <Link to="/" className="brand">
-          {!hostedCatalog && (
+          {!hostedCatalog && !staticViewer && (
             <img
               className="weg-logo"
               src="/weg.png"
@@ -110,24 +111,26 @@ function Header({ showCatalogAccess }: { showCatalogAccess: boolean }) {
           <span className="wordmark">Form</span>{' '}
           <span className="brand-label">{t.brand}</span>
         </Link>
-        <nav className="main-nav" aria-label={t.brand}>
-          <NavLink to="/" end>
-            {t.home}
-          </NavLink>
-          <NavLink to="/catalog">{discovery.catalog}</NavLink>
-          <NavLink to="/scope" aria-label={t.scope}>
-            <span className="primary-nav-full">{t.scope}</span>
-            <span className="primary-nav-short">{discovery.scopeShort}</span>
-          </NavLink>
-          <NavLink
-            className="global-search-link"
-            to="/search"
-            aria-label={discovery.search}
-            title={discovery.search}
-          >
-            <Search size={19} aria-hidden="true" />
-          </NavLink>
-        </nav>
+        {!staticViewer && (
+          <nav className="main-nav" aria-label={t.brand}>
+            <NavLink to="/" end>
+              {t.home}
+            </NavLink>
+            <NavLink to="/catalog">{discovery.catalog}</NavLink>
+            <NavLink to="/scope" aria-label={t.scope}>
+              <span className="primary-nav-full">{t.scope}</span>
+              <span className="primary-nav-short">{discovery.scopeShort}</span>
+            </NavLink>
+            <NavLink
+              className="global-search-link"
+              to="/search"
+              aria-label={discovery.search}
+              title={discovery.search}
+            >
+              <Search size={19} aria-hidden="true" />
+            </NavLink>
+          </nav>
+        )}
         <div className="preferences">
           {showCatalogAccess && <CatalogAccess />}
           <PreferenceSelect
@@ -301,9 +304,13 @@ export function App() {
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
-      <Header showCatalogAccess={hostedCatalog && !catalogLocked} />
+      <Header
+        showCatalogAccess={hostedCatalog && !catalogLocked && !staticViewer}
+      />
       <main id="main" tabIndex={-1} ref={main}>
-        {catalogLocked ? (
+        {staticViewer ? (
+          <Home />
+        ) : catalogLocked ? (
           <section className="wrap inner-page">
             <h1>{catalogAccessMessages[locale].heading}</h1>
             <p>{catalogAccessMessages[locale].locked}</p>

@@ -1,4 +1,5 @@
 export const hostedCatalog = import.meta.env.VITE_FORM_HOSTED_CATALOG === '1'
+export const staticViewer = import.meta.env.VITE_FORM_VIEWER_ONLY === '1'
 const listeners = new Set<() => void>()
 let authorization: string | undefined
 

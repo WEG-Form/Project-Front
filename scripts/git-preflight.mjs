@@ -47,9 +47,11 @@ try {
   }
 
   if (run('git', ['remote', 'get-url', 'origin']) !== expected.remote)
-    fail('origin does not match the private Project-Front repository.')
+    fail('origin does not match the authorized Project-Front repository.')
   if (run('git', ['remote', 'get-url', '--push', 'origin']) !== expected.remote)
-    fail('origin push URL does not match the private Project-Front repository.')
+    fail(
+      'origin push URL does not match the authorized Project-Front repository.',
+    )
 
   const branch = run('git', ['branch', '--show-current'])
   if (
@@ -66,11 +68,26 @@ try {
       'api',
       'repos/WEG-Form/Project-Front',
       '--jq',
-      '{private, push: .permissions.push}',
+      '{visibility, push: .permissions.push}',
     ]),
   )
-  if (repository.private !== true)
-    fail('the Project-Front remote is not private.')
+  const publicOriginAuthorized =
+    run('git', [
+      'config',
+      '--local',
+      '--type=bool',
+      '--default',
+      'false',
+      '--get',
+      'form.allowPublicOrigin',
+    ]) === 'true'
+  if (
+    repository.visibility !== 'private' &&
+    !(repository.visibility === 'public' && publicOriginAuthorized)
+  )
+    fail(
+      'the remote visibility requires explicit repository-local authorization.',
+    )
   if (repository.push !== true)
     fail(
       'the authenticated account does not have push permission on Project-Front.',

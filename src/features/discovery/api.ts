@@ -1,5 +1,15 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { usePreferences } from '../../app/PreferencesProvider'
+import {
+  catalogAuthorization,
+  hostedCatalog,
+  subscribeCatalogSession,
+} from './catalogSession'
 
 export type ValidationStatus =
   | 'VERIFIED'
@@ -191,16 +201,33 @@ function queryString(params: CatalogParams) {
 async function fetchCatalog(
   path: string,
   signal: AbortSignal,
+  authorization = catalogAuthorization(),
 ): Promise<unknown> {
+  const headers = new Headers({ Accept: 'application/json' })
+  if (authorization) headers.set('Authorization', authorization)
   const response = await fetch('/api/v1/catalog/' + path, {
     cache: 'no-store',
     credentials: 'omit',
     redirect: 'error',
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    headers,
+    signal: AbortSignal.any([
+      signal,
+      AbortSignal.timeout(hostedCatalog ? 90000 : 15000),
+    ]),
   })
+  if (response.status === 401) throw new CatalogAccessDenied()
   if (!response.ok) throw new Error('Unable to read catalog')
   return response.json()
+}
+
+export class CatalogAccessDenied extends Error {}
+
+export async function verifyCatalogAccess(
+  authorization: string,
+  signal: AbortSignal,
+) {
+  const value = await fetchCatalog('components?size=1', signal, authorization)
+  if (!pageResponse(value)) throw new Error('Invalid catalog response')
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -269,10 +296,14 @@ export function useCatalogQuery<T>(
   key: string | null,
   load: (signal: AbortSignal) => Promise<T>,
 ): CatalogQuery<T> {
+  const authorization = useSyncExternalStore(
+    subscribeCatalogSession,
+    catalogAuthorization,
+  )
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<
-    | { key: string; attempt: number; data: T; failed: false }
-    | { key: string; attempt: number; failed: true }
+    | { session?: string; key: string; attempt: number; data: T; failed: false }
+    | { session?: string; key: string; attempt: number; failed: true }
   >()
   const run = useEffectEvent(load)
   useEffect(() => {
@@ -281,18 +312,28 @@ export function useCatalogQuery<T>(
     void run(controller.signal).then(
       (data) => {
         if (!controller.signal.aborted)
-          setResult({ key, attempt, data, failed: false })
+          setResult({
+            session: authorization,
+            key,
+            attempt,
+            data,
+            failed: false,
+          })
       },
       () => {
         if (!controller.signal.aborted)
-          setResult({ key, attempt, failed: true })
+          setResult({ session: authorization, key, attempt, failed: true })
       },
     )
     return () => controller.abort()
-  }, [key, attempt])
+  }, [key, attempt, authorization])
 
   const current =
-    result?.key === key && result.attempt === attempt ? result : undefined
+    result?.key === key &&
+    result.attempt === attempt &&
+    result.session === authorization
+      ? result
+      : undefined
   return {
     data: current && !current.failed ? current.data : undefined,
     loading: key !== null && !current,

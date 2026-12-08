@@ -129,11 +129,8 @@ select {
 }
 .preferences {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
-}
-.wordmark:first-child {
-  padding-left: 0;
-  border-left: 0;
 }
 .button.catalog-access-trigger {
   min-width: 2.75rem;
@@ -169,37 +166,6 @@ select {
   justify-content: flex-end;
   gap: 0.5rem;
 }
-.preference {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 2.75rem;
-  padding-inline-start: 0.5rem;
-  color: var(--foreground-muted);
-  border-radius: var(--radius-control);
-  font-size: 0.8rem;
-  font-weight: 640;
-}
-.preference:hover {
-  background: var(--hover);
-}
-.preference select {
-  appearance: none;
-  min-height: 2.75rem;
-  padding-inline: 0.15rem 1.25rem;
-  border-radius: var(--radius-control);
-}
-.preference option {
-  background: var(--surface);
-  color: var(--foreground);
-}
-.preference-chevron {
-  position: absolute;
-  right: 0.12rem;
-  pointer-events: none;
-}
-
 .eyebrow {
   display: flex;
   align-items: center;
@@ -775,21 +741,24 @@ h1 {
   }
   .header-inner {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
     padding-top: 0.5rem;
+  }
+  .brand {
+    gap: 0.45rem;
+  }
+  .wordmark {
+    padding-inline-start: 0.45rem;
+  }
+  .preferences {
+    justify-content: flex-end;
   }
   .main-nav {
     grid-row: 2;
     grid-column: 1 / -1;
     justify-content: space-between;
     gap: 0.6rem;
-  }
-  .preferences {
-    gap: 0.1rem;
-  }
-  .preference {
-    padding-inline: 0.35rem;
   }
   .weg-logo {
     width: 2.3rem;
@@ -822,6 +791,11 @@ h1 {
   }
   .inner-page {
     padding-block: 2.35rem 3rem;
+  }
+}
+@media (max-width: 24rem) {
+  .header-inner:has(.catalog-access-trigger) .wordmark {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

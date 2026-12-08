@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/weg.png",
+      "destination": "https://www.weg-antriebe.de/tl_files/weg/images/neu_weg_logo.png"
+    },
+    {
       "source": "/api/v1/catalog/:resource([a-z-]+)",
       "destination": "https://project-back-f8oe.onrender.com/api/v1/catalog/:resource"
     },

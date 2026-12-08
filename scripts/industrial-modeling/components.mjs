@@ -1,5 +1,10 @@
 import { Shape } from 'three'
 import {
+  laminatedRotor,
+  shieldedBearing,
+  slottedStator,
+} from '../w22InternalGeometry.mjs'
+import {
   castFins,
   compactFanCover,
   liftingEye,
@@ -164,36 +169,27 @@ export function endWindings(add, { turnCount = 18, stranded = false } = {}) {
 }
 export function woundStator(
   add,
-  { detail = 'studio', toothCount = 24, turnCount = 18 } = {},
+  {
+    detail = 'studio',
+    toothCount = 24,
+    turnCount = detail === 'studio' ? toothCount : 18,
+  } = {},
 ) {
-  const studio = detail === 'studio'
   count(toothCount, 'stator teeth')
   count(turnCount, 'winding count')
+  if (detail === 'studio') return slottedStator(add, toothCount, turnCount)
 
   add('core', ring(0.545, 0.803, 1.72, 0.02))
-  const stacks = studio
-    ? Array.from({ length: 22 }, (_, i) => (i - 10.5) * 0.078)
-    : [-0.86, -0.76, -0.48, -0.18, 0.18, 0.48, 0.76, 0.86]
-  for (const x of stacks) {
-    add(
-      'steel',
-      ring(
-        studio ? 0.791 : 0.569,
-        0.816,
-        studio ? 0.012 : 0.026,
-        0.005,
-        studio ? 32 : 40,
-      ).translate(x, 0, 0),
-    )
-  }
+  for (const x of [-0.86, -0.76, -0.48, -0.18, 0.18, 0.48, 0.76, 0.86])
+    add('steel', ring(0.569, 0.816, 0.026, 0.005, 40).translate(x, 0, 0))
   radials(toothCount, box(0, 0.557, 0, 1.62, 0.052, 0.058), (tooth) =>
     add('core', tooth),
   )
-  endWindings(add, { turnCount, stranded: studio })
+  endWindings(add, { turnCount })
 }
 export function cageRotor(add, { detail = 'studio', barCount = 22 } = {}) {
-  const studio = detail === 'studio'
   count(barCount, 'rotor bar count')
+  if (detail === 'studio') return laminatedRotor(add, barCount)
 
   add('core', ring(0.2, 0.494, 1.68, 0.02))
   for (const x of [-0.88, 0.88])
@@ -513,7 +509,8 @@ export function endShield(add, { direction = -1, detail = 'studio' } = {}) {
     0.26,
   )
 }
-export function ballBearing(add, { inner, outer, width }) {
+export function ballBearing(add, { detail = 'studio', inner, outer, width }) {
+  if (detail === 'studio') return shieldedBearing(add, inner, outer, width)
   bearing(inner, outer, width, add)
 }
 export const componentBuilders = {

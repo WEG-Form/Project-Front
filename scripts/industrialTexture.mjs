@@ -82,6 +82,8 @@ function relief(u, v) {
 }
 
 export function setFinishUv(geometry, material) {
+  // Tube UVs follow a conductor from slot to slot and around its section.
+  if (material === 'varnish') return geometry
   if (material === 'plate') {
     const uv = geometry.getAttribute('uv')
     for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
@@ -104,7 +106,14 @@ export function setFinishUv(geometry, material) {
       const x = position.getX(vertex)
       const angle =
         Math.atan2(position.getZ(vertex), position.getY(vertex)) / tau
-      if (material === 'machinedFace') {
+      if (material === 'lamination') {
+        uv[vertex * 2] = Math.abs(normal.getX(vertex)) > 0.9 ? 0.04 : x * 4
+        uv[vertex * 2 + 1] = position[a](vertex) + position[b](vertex)
+      } else if (material === 'shieldSteel') {
+        uv[vertex * 2] =
+          Math.hypot(position.getY(vertex), position.getZ(vertex)) * 6
+        uv[vertex * 2 + 1] = angle
+      } else if (material === 'machinedFace') {
         uv[vertex * 2] = 0.5 + position.getY(vertex) * 0.5
         uv[vertex * 2 + 1] = 0.5 + position.getZ(vertex) * 0.5
       } else if (material === 'polished') {
@@ -187,6 +196,36 @@ export function embedIndustrialMaps(file, overrides = {}) {
       ),
     ])
   }
+  // Base colour carries the oxide between sheets and the darker valleys
+  // between adjacent enamelled wires. Both patterns tile at their UV seams.
+  const finishTextures = new Map()
+  for (const [name, label, pixel] of [
+    [
+      'lamination',
+      'Stacked electrical steel',
+      (u, v) => {
+        const seam = Math.pow(0.5 + 0.5 * Math.cos(16 * u), 4)
+        const luma = Math.round(
+          237 - 51 * seam + 4 * Math.cos(3 * u) + 3 * grain(u, v),
+        )
+        return [luma, luma, luma]
+      },
+    ],
+    [
+      'varnish',
+      'Parallel enamelled conductors',
+      (u, v) => {
+        const wire = 0.5 + 0.5 * Math.cos(14 * v + 0.36 * Math.sin(2 * u + v))
+        const luma = Math.round(246 - 76 * wire ** 3 + 4 * Math.sin(3 * v))
+        return [luma, luma - 6, luma - 12]
+      },
+    ],
+  ]) {
+    if (content.materials.some((material) => material.name === name)) {
+      finishTextures.set(name, textures.length)
+      textures.push([label, png(pixel)])
+    }
+  }
   content.images = []
   content.textures = []
   for (const [name, bytes] of textures) {
@@ -207,6 +246,16 @@ export function embedIndustrialMaps(file, overrides = {}) {
     offset += bytes.length + padding.length
   }
   for (const material of content.materials) {
+    if (finishTextures.has(material.name)) {
+      material.pbrMetallicRoughness.baseColorTexture = {
+        index: finishTextures.get(material.name),
+      }
+      continue
+    }
+    if (material.name === 'shieldSteel') {
+      material.normalTexture = { index: 1, scale: 0.28 }
+      continue
+    }
     if (material.name === 'plate') {
       material.pbrMetallicRoughness.baseColorTexture = { index: plateIndex }
       continue

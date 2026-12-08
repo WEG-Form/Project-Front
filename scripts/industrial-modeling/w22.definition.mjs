@@ -12,7 +12,7 @@ export function w22Definition(detail = 'studio') {
     family: 'w22',
     rootName: 'W22 educational assembly',
     detail,
-    revision: studio ? '4' : '1',
+    revision: studio ? '5' : '1',
     construction: 'illustrative-foot-mounted-induction-motor',
     accuracy: {
       classification: 'EDUCATIONAL',
@@ -28,6 +28,26 @@ export function w22Definition(detail = 'studio') {
       },
       ...(detail === 'studio'
         ? [
+            {
+              id: 'cage-rotor-photo',
+              scope: 'surface-and-cast-end-ring-appearance-only',
+              document:
+                'InspectAPedia induction motor guide, squirrel cage rotor photograph',
+              url: 'https://inspectapedia.com/electric/3-Phase-Motor-Selection.php',
+            },
+            {
+              id: 'stator-rewinding-photos',
+              scope: 'coil-head-and-insulation-appearance-only',
+              document:
+                'Metabricoleur three-phase motor rewinding, workshop photographs',
+              url: 'https://www.metabricoleur.com/t14414-rebobinage-d-un-moteur-triphase',
+            },
+            {
+              id: 'shielded-bearing-photo',
+              scope: 'metal-shield-and-race-face-appearance-only',
+              document: 'Aquip, SKF 6205 ZZ product photograph',
+              url: 'https://www.aquipthai.com/product/203561-205255/6205zz-skf-deep-groove-ball-bearings-shield-type-%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94-25x52x15-mm',
+            },
             {
               id: 'w22-b34d-exterior',
               scope: 'visual-configuration-only',
@@ -97,7 +117,7 @@ export function w22Definition(detail = 'studio') {
       {
         id: 'stator',
         builder: 'woundStator',
-        parameters: {},
+        parameters: studio ? { toothCount: 24, turnCount: 24 } : {},
         position: [0, 0, 0],
         spread: [0.1, 2.3, 0],
         concept: 'w22-wound-stator',
@@ -122,7 +142,7 @@ export function w22Definition(detail = 'studio') {
         id: 'front-bearing',
         builder: 'ballBearing',
         parameters: {
-          inner: 0.203,
+          inner: studio ? 0.206 : 0.203,
           outer: 0.33,
           width: 0.13,
         },
@@ -134,7 +154,7 @@ export function w22Definition(detail = 'studio') {
         id: 'rear-bearing',
         builder: 'ballBearing',
         parameters: {
-          inner: 0.192,
+          inner: studio ? 0.194 : 0.192,
           outer: 0.32,
           width: 0.13,
         },

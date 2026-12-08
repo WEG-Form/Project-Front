@@ -18,7 +18,7 @@ test('opens and operates the educational W22 independently of the official CAD c
   })
   await page.goto('/')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
-  await expect(viewer).toHaveAttribute('data-asset-revision', '4')
+  await expect(viewer).toHaveAttribute('data-asset-revision', '5')
   await expect(
     viewer.locator('[data-model-status="ready"] canvas'),
   ).toBeVisible({ timeout: 15_000 })
@@ -69,7 +69,7 @@ test('always opens the studio W22, including with legacy URLs', async ({
   await page.goto('/explorer?w22=baseline')
   await expect(page).toHaveURL('/?w22=baseline')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
-  await expect(viewer).toHaveAttribute('data-asset-revision', '4')
+  await expect(viewer).toHaveAttribute('data-asset-revision', '5')
   await expect(
     viewer.locator('[data-model-status="ready"] canvas'),
   ).toBeVisible({ timeout: 15_000 })

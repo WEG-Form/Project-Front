@@ -2,11 +2,11 @@
   "id": "w22-educational",
   "name": "W22",
   "classification": "EDUCATIONAL",
-  "revision": "4",
-  "glbSha256": "e9d0ee784fa41b59c28e7906ee636abe7c8f342d05678db16b94c6ca05463d0b",
-  "bytes": 3963052,
-  "triangles": 87718,
-  "meshes": 37,
+  "revision": "5",
+  "glbSha256": "7a548de0451136d0e715d2bbe22711db4ebeb45743201d2ded28ea3af0b5eceb",
+  "bytes": 3914888,
+  "triangles": 91258,
+  "meshes": 36,
   "components": [
     {
       "id": "housing",
@@ -27,7 +27,7 @@
       "name": "stator",
       "spread": [0.1, 2.3, 0],
       "concept": "w22-wound-stator",
-      "materials": ["core", "steel", "copper"],
+      "materials": ["lamination", "insulation", "varnish"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -40,7 +40,7 @@
       "name": "rotor",
       "spread": [0.1, 0.25, -2.45],
       "concept": "w22-rotor",
-      "materials": ["core", "cage", "steel"],
+      "materials": ["lamination", "cage"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -66,7 +66,7 @@
       "name": "front-bearing",
       "spread": [-1.88, 0.22, -1.4],
       "concept": "w22-front-bearing",
-      "materials": ["steel", "seal", "polished"],
+      "materials": ["polished", "steel", "shieldSteel"],
       "originalTransform": {
         "position": [-1.16, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -79,7 +79,7 @@
       "name": "rear-bearing",
       "spread": [1.82, -0.54, -1.55],
       "concept": "w22-rear-bearing",
-      "materials": ["steel", "seal", "polished"],
+      "materials": ["polished", "steel", "shieldSteel"],
       "originalTransform": {
         "position": [1.16, 0, 0],
         "quaternion": [0, 0, 0, 1],

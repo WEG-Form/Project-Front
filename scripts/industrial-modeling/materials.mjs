@@ -3,6 +3,10 @@ import { requireValue, scalar } from './validation.mjs'
 
 // Illustrative PBR appearance; these values are not measured material properties.
 export const industrialFinishes = Object.freeze({
+  varnish: 'enamelled-copper',
+  insulation: 'winding-insulation',
+  shieldSteel: 'pressed-steel',
+  lamination: 'laminated-steel',
   enamel: 'painted-sheet-steel',
   machinedFace: 'machined-steel',
   plate: 'printed-metal',
@@ -22,6 +26,10 @@ export function createIndustrialMaterials(detail = 'studio', overrides = {}) {
   requireValue(['baseline', 'studio'].includes(detail), 'material detail')
   const studio = detail === 'studio'
   const presets = {
+    varnish: [0xca7141, 0.53, 0.31],
+    insulation: [0xe2c99c, 0, 0.62],
+    shieldSteel: [0xbebbb0, 0.85, 0.36],
+    lamination: [0x777a77, 0.76, 0.37],
     enamel: [0x195478, 0, 0.33],
     machinedFace: [0xb3b6b5, 0.76, 0.44],
     plate: [0xffffff, 0.54, 0.41],
@@ -31,7 +39,7 @@ export function createIndustrialMaterials(detail = 'studio', overrides = {}) {
     polished: [studio ? 0x9aa8b4 : 0xafbbc5, 1, 0.2],
     core: [0x48515a, 0.62, 0.44],
     copper: [0xbe5d35, 0.73, 0.33],
-    cage: [0x818b96, 0.75, 0.38],
+    cage: [studio ? 0xb3b6b6 : 0x818b96, 0.75, 0.38],
     polymer: [0x242b34, 0, 0.52],
     seal: [0x1b2129, 0, 0.65],
     brass: [0xb89251, 0.8, 0.35],

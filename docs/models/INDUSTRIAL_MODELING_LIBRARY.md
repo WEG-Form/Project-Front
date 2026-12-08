@@ -1,6 +1,6 @@
 # Industrial modeling library
 
-The library builds FORM's independently authored educational motors. The source recipes reproduce the committed GLBs and educational manifests byte-for-byte. The viewer uses W22 studio revision 4. The original library validation below used revision 2.
+The library builds FORM's independently authored educational motors. The source recipes reproduce the committed GLBs and educational manifests byte-for-byte. The viewer uses W22 studio revision 5. The original library validation below used revision 2.
 
 ## Architecture
 
@@ -84,6 +84,16 @@ For browser regression, first run `node scripts/capture-industrial-library.mjs b
 | W60 IC611 (unverified starting label)     | Same infrastructure and only individually justified component patterns                                                                | Verify exact cooling arrangement and configuration. New modular housing, heat-exchanger and duct geometry, actual bearings, mounting and terminal layout as documented.                                    |
 
 No W50/W60 motor definition, asset, industrial dimensions or verified compatibility claim is created. Complete W50 modeling waits for owner approval after this library stage.
+
+## Studio revision 5
+
+The educational assembly uses the arrangement in the WEG W22 exploded poster. The photographs below guided the appearance of the individual parts. The shield type, slot and bar counts, winding path and clearances are illustrative choices for this study. Exact build identification would require a serial-specific parts list or inspection of that motor. [WEG W22 exploded assembly](https://static.weg.net/medias/downloadcenter/he2/hd3/WEG-vista-explodida-do-motor-trifasico-w22-premium-efficiency-ie3-50009253-banner-portuguese-web.pdf)
+
+- The rotor has fine transverse laminations, nearly flush skewed aluminium bars and cast end rings with short vanes. The shaft remains separately selectable. [Squirrel cage rotor photograph](https://inspectapedia.com/electric/Squirrel-cage-rotor-Wikipedia.jpg)
+- The stator core has slots with insulated mouths. The two sides of each coil pass through the stack and join over both ends. The winding heads show varnished parallel wires and lacing. [Workshop photographs of a three-phase rewind](https://www.metabricoleur.com/t14414-rebobinage-d-un-moteur-triphase)
+- Both bearings have distinct inner and outer races and shallow pressed steel shields on both faces, with a rolled outer lip and local staking marks. [Shielded SKF bearing photograph](https://image.makewebcdn.com/makeweb/m_1920x0/Q6eKNeFso/DefaultData/6205ZZ_SKF.jpg?v=202405291424)
+
+The meshes in `scripts/w22InternalGeometry.mjs` and their procedural finish maps are original. The GLB embeds all display textures. The model has 12 selectable components, 36 draws and 91,258 triangles in 3,914,888 bytes.
 
 ## Studio revision 4
 

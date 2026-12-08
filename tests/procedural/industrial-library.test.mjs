@@ -38,6 +38,65 @@ for (const detail of ['baseline', 'studio']) {
   })
 }
 
+test('keeps the shaft and rotor bores open and both bearing shields seated below their races', () => {
+  const definition = w22Definition()
+  definition.components = definition.components.filter((part) =>
+    ['stator', 'rotor', 'front-bearing', 'rear-bearing'].includes(part.id),
+  )
+  const built = buildMotor(definition)
+  try {
+    built.root.updateMatrixWorld(true)
+    const part = (name) => built.root.getObjectByName(name)
+    for (const end of [-1, 1]) {
+      const ray = new Raycaster(new Vector3(), new Vector3(-end, 0, 0))
+      for (const id of ['front-bearing', 'rear-bearing']) {
+        const bearing = part(id)
+        const { inner, outer } = definition.components.find(
+          (component) => component.id === id,
+        ).parameters
+        const shot = (r) => {
+          ray.ray.origin.set(end * 4, r, 0)
+          return ray.intersectObject(bearing)[0]
+        }
+        assert.equal(shot(inner - 0.002), undefined)
+        const land = shot(outer - 0.014),
+          shield = shot((inner + outer) / 2)
+        assert.equal(shield.object.material.name, 'shieldSteel')
+        assert.ok(
+          shield.distance > land.distance &&
+            shield.distance < land.distance + 0.025,
+        )
+      }
+      ray.ray.origin.set(end * 4, 0.225, 0)
+      assert.equal(ray.intersectObject(part('rotor')).length, 0)
+      ray.ray.origin.set(end * 4, 0.512, 0)
+      assert.equal(ray.intersectObject(part('stator')).length, 0)
+      for (const finish of ['varnish', 'insulation']) {
+        const bounds = new Box3().setFromObject(part('stator-' + finish))
+        assert.ok(bounds.max.x > 1.08 && bounds.min.x < -1.08)
+      }
+    }
+    for (const x of [-0.72, 0, 0.72]) {
+      const barAngle = (x / 1.68 + 0.5) * 0.31
+      for (const [angle, finish] of [
+        [barAngle, 'cage'],
+        [barAngle + 0.09, 'lamination'],
+      ]) {
+        const normal = new Vector3(0, Math.cos(angle), Math.sin(angle))
+        const ray = new Raycaster(
+          new Vector3(x, 0, 0).add(normal),
+          normal.clone().negate(),
+        )
+        const hit = ray.intersectObject(part('rotor'))[0]
+        assert.equal(hit.object.material.name, finish)
+        assert.ok(Math.abs(1 - hit.distance - 0.493) < 0.003)
+      }
+    }
+  } finally {
+    built.dispose()
+  }
+})
+
 test('leaves the compact fan intake open between the stamped webs', () => {
   const definition = w22Definition('studio')
   definition.components = definition.components.filter(

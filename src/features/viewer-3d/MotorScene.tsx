@@ -367,8 +367,8 @@ export default function MotorScene({
   const cad = Boolean(props.asset.cad || props.asset.educational)
   const quality = props.asset.industrialQuality
   const compactW22 =
-    props.asset.educational?.revision === '4' &&
-    props.asset.educational.id === 'w22-educational'
+    props.asset.educational?.id === 'w22-educational' &&
+    ['4', '5'].includes(props.asset.educational.revision)
   const position = compactW22
     ? compactW22Camera
     : cad

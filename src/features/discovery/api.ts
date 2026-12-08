@@ -8,6 +8,7 @@ import { usePreferences } from '../../app/PreferencesProvider'
 import {
   catalogAuthorization,
   hostedCatalog,
+  staticViewer,
   subscribeCatalogSession,
 } from './catalogSession'
 
@@ -350,11 +351,14 @@ export function useCatalog<Resource extends keyof Resources>(
   const { locale } = usePreferences()
   const path =
     resource + '?' + queryString({ ...params, locale: params.locale ?? locale })
-  return useCatalogQuery(enabled ? path : null, async (signal) => {
-    const value = await fetchCatalog(path, signal)
-    if (!pageResponse(value)) throw new Error('Invalid catalog response')
-    return value as Page<Resources[Resource]>
-  })
+  return useCatalogQuery(
+    enabled && !staticViewer ? path : null,
+    async (signal) => {
+      const value = await fetchCatalog(path, signal)
+      if (!pageResponse(value)) throw new Error('Invalid catalog response')
+      return value as Page<Resources[Resource]>
+    },
+  )
 }
 
 export function safeSourceUrl(value?: string | null, page?: number | null) {

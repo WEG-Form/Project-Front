@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { GitCompareArrows, X } from 'lucide-react'
+import { controlMessages } from '../../locales/controlMessages'
+import { documentedDifference } from './comparison'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { catalogGet, useCatalog, useCatalogQuery } from './api'
@@ -191,6 +194,8 @@ function ComparisonContext({
 export function ComparisonPage() {
   const t = useDiscoveryText()
   const { locale } = usePreferences()
+  const controls = controlMessages[locale]
+  const [onlyDifferences, setOnlyDifferences] = useState(false)
   const [params, setParams] = useSearchParams()
   const codes = readCodes(params.get('components'))
   const componentOptions = useCatalog('components', { sort: 'name', size: 100 })
@@ -217,6 +222,21 @@ export function ComparisonPage() {
     }
   }
 
+  const attributes = [...byAttribute].map(([key, attribute]) => {
+    const columns = items.map((item) =>
+      item.characteristics.filter(
+        (claim) =>
+          claim.code === attribute.code && claim.unit === attribute.unit,
+      ),
+    )
+    return {
+      key,
+      attribute,
+      columns,
+      different: documentedDifference(columns),
+    }
+  })
+
   function select(index: number, value: string) {
     const next = Array.from({ length: 3 }, (_, position) =>
       position === index ? value : (codes[position] ?? ''),
@@ -230,39 +250,100 @@ export function ComparisonPage() {
         <fieldset className="discovery-filters compare-selects">
           <legend className="discovery-legend">{t.parts}</legend>
           {[0, 1, 2].map((index) => (
-            <label className="discovery-field" key={index}>
-              {t.compareChoice} {index + 1}
-              <select
-                value={codes[index] ?? ''}
-                onChange={(event) => select(index, event.target.value)}
-              >
-                <option value="">{t.comparePlaceholder}</option>
-                {codes[index] &&
-                  !componentOptions.data?.items.some(
-                    (entry) => entry.code === codes[index],
-                  ) && <option value={codes[index]}>{codes[index]}</option>}
-                {componentOptions.data?.items.map((entry) => (
-                  <option
-                    key={entry.recordId}
-                    value={entry.code}
-                    disabled={
-                      codes.includes(entry.code) && codes[index] !== entry.code
-                    }
+            <div
+              className="compare-slot"
+              data-filled={Boolean(codes[index])}
+              key={index}
+            >
+              <div className="compare-slot-top">
+                <span className="compare-slot-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {codes[index] && (
+                  <button
+                    type="button"
+                    aria-label={`${controls.removePart} ${index + 1}`}
+                    title={controls.removePart}
+                    onClick={() => select(index, '')}
                   >
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                    <X size={17} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <label className="discovery-field">
+                {t.compareChoice} {index + 1}
+                <select
+                  value={codes[index] ?? ''}
+                  onChange={(event) => select(index, event.target.value)}
+                >
+                  <option value="">{t.comparePlaceholder}</option>
+                  {codes[index] &&
+                    !componentOptions.data?.items.some(
+                      (entry) => entry.code === codes[index],
+                    ) && <option value={codes[index]}>{codes[index]}</option>}
+                  {componentOptions.data?.items.map((entry) => (
+                    <option
+                      key={entry.recordId}
+                      value={entry.code}
+                      disabled={
+                        codes.includes(entry.code) &&
+                        codes[index] !== entry.code
+                      }
+                    >
+                      {entry.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           ))}
         </fieldset>
       </QueryState>
       {codes.length < 2 && (
-        <p className="discovery-state" role="status">
+        <p className="comparison-empty" role="status">
+          <GitCompareArrows size={28} aria-hidden="true" />
           {t.compareEmpty}
         </p>
       )}
       <QueryState query={comparison}>
+        <div className="comparison-summary">
+          <div>
+            <strong>
+              {codes.length} {controls.selectedParts}
+            </strong>
+            <div
+              className="comparison-view"
+              role="group"
+              aria-label={t.characteristic}
+            >
+              <button
+                type="button"
+                aria-pressed={!onlyDifferences}
+                onClick={() => setOnlyDifferences(false)}
+              >
+                {controls.allDetails}
+              </button>
+              <button
+                type="button"
+                aria-pressed={onlyDifferences}
+                onClick={() => setOnlyDifferences(true)}
+              >
+                {controls.differences}
+              </button>
+            </div>
+          </div>
+          <button
+            className="comparison-clear"
+            type="button"
+            onClick={() => {
+              setParams({})
+              setSelectedConfig('')
+              setOnlyDifferences(false)
+            }}
+          >
+            {controls.clearComparison}
+          </button>
+        </div>
         <section className="discovery-section">
           <div className="discovery-section-heading">
             <h2>{t.characteristic}</h2>
@@ -327,33 +408,8 @@ export function ComparisonPage() {
                     </td>
                   ))}
                 </tr>
-                {[...byAttribute].map(([key, attribute]) => {
-                  const columns = items.map((item) =>
-                    item.characteristics.filter(
-                      (claim) =>
-                        claim.code === attribute.code &&
-                        claim.unit === attribute.unit,
-                    ),
-                  )
-                  const comparableValues = columns
-                    .map((claims) =>
-                      claims.filter(
-                        (claim) =>
-                          claim.validationStatus === 'VERIFIED' &&
-                          (claim.valueNumber != null ||
-                            claim.valueText != null),
-                      ),
-                    )
-                    .filter((values) => values.length === 1)
-                    .map(([claim]) =>
-                      JSON.stringify([
-                        claim?.valueNumber,
-                        claim?.valueText,
-                        claim?.toleranceMinus,
-                        claim?.tolerancePlus,
-                      ]),
-                    )
-                  const different = new Set(comparableValues).size > 1
+                {attributes.map(({ key, attribute, columns, different }) => {
+                  if (onlyDifferences && !different) return null
                   return (
                     <tr key={key} data-difference={different || undefined}>
                       <th scope="row">
@@ -405,6 +461,13 @@ export function ComparisonPage() {
               </tbody>
             </table>
           </div>
+          {onlyDifferences &&
+            attributes.length > 0 &&
+            !attributes.some(({ different }) => different) && (
+              <p className="discovery-state" role="status">
+                {controls.noDifferences}
+              </p>
+            )}
           {byAttribute.size === 0 && (
             <p className="discovery-meta">{t.noClaims}</p>
           )}

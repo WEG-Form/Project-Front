@@ -1,4 +1,4 @@
-import { Box, ChevronDown, Info, PanelLeft, Upload, X } from 'lucide-react'
+import { Box, Info, Maximize2, Minimize2, PanelLeft, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   Component,
@@ -10,11 +10,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { controlMessages } from '../../locales/controlMessages'
+import { PanelResizeHandle } from './PanelResizeHandle'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { inspectionMessages } from '../../locales/inspectionMessages'
 import { viewerMessages } from '../../locales/viewerMessages'
-import { w22Messages, w22Part } from '../../locales/w22Messages'
+import { w22Part } from '../../locales/w22Messages'
 import type {
   CameraAction,
   CameraCommand,
@@ -65,6 +67,7 @@ export function LoadedViewer({
   const { locale, resolvedTheme, t } = usePreferences()
   const labels = viewerMessages[locale]
   const inspection = inspectionMessages[locale]
+  const controls = controlMessages[locale]
   const { capabilities } = asset
   const [selected, setSelected] = useState<string | null>(null)
   const [explosion, setExplosion] = useState(0)
@@ -72,52 +75,100 @@ export function LoadedViewer({
   const [transparent, setTransparent] = useState<ReadonlySet<string>>(new Set())
   const [isolated, setIsolated] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(true)
-  const [infoOpen, setInfoOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(true)
+  const [partsWidth, setPartsWidth] = useState(224)
+  const [infoWidth, setInfoWidth] = useState(288)
   const [navigation, setNavigation] = useState<NavigationMode>('orbit')
   const panelId = useId()
   const infoId = useId()
   const [fullscreen, setFullscreen] = useState(false)
-  const [fullscreenError, setFullscreenError] = useState(false)
+  const [drawer, setDrawer] = useState<'part' | 'motor' | null>(null)
+  const drawerId = useId()
+  const drawerTitleId = useId()
+  const motorDetailsButton = useRef<HTMLButtonElement>(null)
+  const partDetailsButton = useRef<HTMLButtonElement>(null)
+  const fullscreenTrigger = useRef<HTMLElement | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(
     'loading',
   )
   const [command, setCommand] = useState<CameraCommand | null>(null)
-  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const onReady = useCallback(() => setStatus('ready'), [])
   const onFailure = useCallback(() => {
     setStatus('fallback')
     setPanelOpen(true)
   }, [])
-  const component = asset.components.find(({ id }) => id === selected)
-  const part = component?.cad
   const educational = asset.educational
-  const educationalPart = educational?.components.find(
-    ({ id }) => id === selected,
-  )
-  const educationLabels = w22Messages[locale]
-  const lesson = educationalPart && w22Part(locale, educationalPart.id)
-  const inspectionTitle = lesson?.[0] ?? component?.name ?? inspection.overview
   const active = status === 'ready'
   const groups = asset.cad?.engineering?.groups ?? []
 
   useEffect(() => {
     const update = () =>
-      setFullscreen(document.fullscreenElement === section.current)
+      setFullscreen(document.fullscreenElement === stage.current)
     document.addEventListener('fullscreenchange', update)
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
 
   async function changeFullscreen() {
-    setFullscreenError(false)
+    if (fullscreen) {
+      if (document.fullscreenElement === stage.current)
+        await document.exitFullscreen()
+      setFullscreen(false)
+      return
+    }
+    fullscreenTrigger.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    setDrawer(selected ? 'part' : null)
+    setFullscreen(true)
     try {
-      if (fullscreen) await document.exitFullscreen()
-      else if (section.current?.requestFullscreen)
-        await section.current.requestFullscreen()
-      else setFullscreenError(true)
+      await stage.current?.requestFullscreen?.()
     } catch {
-      setFullscreenError(true)
+      // Keep the immersive viewport available when browser fullscreen is unavailable.
     }
   }
+
+  useEffect(() => {
+    if (!fullscreen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    stage.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement)
+        setFullscreen(false)
+      if (event.key !== 'Tab') return
+      const items = [
+        ...(stage.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], summary',
+        ) ?? []),
+      ].filter((item) => item.getClientRects().length > 0)
+      const first = items[0],
+        last = items.at(-1)
+      const focusOnStage =
+        document.activeElement === stage.current ||
+        !stage.current?.contains(document.activeElement)
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || focusOnStage)
+      ) {
+        event.preventDefault()
+        last?.focus()
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last || focusOnStage)
+      ) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKey)
+      fullscreenTrigger.current?.focus({ preventScroll: true })
+    }
+  }, [fullscreen])
 
   function control(action: CameraAction, targetId?: string) {
     setCommand((current) => ({
@@ -136,17 +187,19 @@ export function LoadedViewer({
 
   const clearSelection = useCallback(() => {
     setSelected(null)
+    setDrawer((current) => (current === 'part' ? null : current))
     setInfoOpen(true)
   }, [])
 
   useEffect(() => {
     if (!selected) return
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !event.defaultPrevented) clearSelection()
+      if (event.key === 'Escape' && !event.defaultPrevented && !fullscreen)
+        clearSelection()
     }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
-  }, [clearSelection, selected])
+  }, [clearSelection, selected, fullscreen])
 
   function selectPart(id: string | null) {
     if (!id || id === selected) {
@@ -154,6 +207,7 @@ export function LoadedViewer({
       return
     }
     setSelected(id)
+    if (fullscreen) setDrawer('part')
     if (isolated) setIsolated(id)
     setInfoOpen(true)
   }
@@ -186,7 +240,6 @@ export function LoadedViewer({
                 aria-pressed={selected === id}
                 onClick={() => selectPart(id)}
               >
-                <Box size={16} aria-hidden="true" />
                 <span>
                   {(educational && w22Part(locale, id)?.[0]) ||
                     name ||
@@ -212,14 +265,112 @@ export function LoadedViewer({
     )
   }
 
+  const componentName = (id: string | null) => {
+    const component = asset.components.find((entry) => entry.id === id)
+    return (
+      (id && educational && w22Part(locale, id)?.[0]) ||
+      component?.name ||
+      inspection.overview
+    )
+  }
+
+  function inspectionContent(id: string | null, headingInDrawer = false) {
+    const part = asset.components.find((entry) => entry.id === id)?.cad
+    const educationalPart = educational?.components.find(
+      (entry) => entry.id === id,
+    )
+    const inspectionTitle = componentName(id)
+    return (
+      <>
+        {!headingInDrawer && (
+          <h4 className="inspection-title">{inspectionTitle}</h4>
+        )}
+        {educational && (
+          <W22Inspection
+            id={educationalPart?.id}
+            concept={educationalPart?.concept}
+          />
+        )}
+        {part && (
+          <div className="cad-component-help">
+            <h4>{t.cadTechnical}</h4>
+            <dl>
+              <div>
+                <dt>{labels.envelope}</dt>
+                <dd>
+                  {part.dimensionsMm
+                    .map((value) =>
+                      new Intl.NumberFormat(locale, {
+                        maximumFractionDigits: 2,
+                      }).format(value),
+                    )
+                    .join(' × ')}{' '}
+                  mm
+                </dd>
+              </div>
+              {part.technical.map((fact) => (
+                <div key={fact.key}>
+                  <dt>{fact.key === 'mounting' ? t.mounting : fact.key}</dt>
+                  <dd>
+                    <a href={fact.sourceUrl}>{fact.value}</a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {!capabilities.verifiedMeasurements && <p>{labels.measurements}</p>}
+          </div>
+        )}
+        {!asset.cad && !educational && (
+          <p className="inspection-details">
+            {id
+              ? inspection.unavailable
+              : inspection.file + ' · ' + asset.fileName}
+          </p>
+        )}
+        {asset.cad && <ViewerCatalogPanel cad={asset.cad} component={part} />}
+        {!id && provenance}
+      </>
+    )
+  }
+
+  function closeDrawer() {
+    const trigger = drawer === 'part' ? partDetailsButton : motorDetailsButton
+    setDrawer(null)
+    trigger.current?.focus({ preventScroll: true })
+  }
+
+  const modeControls = (
+    <ViewerModes
+      capabilities={capabilities}
+      hasSelection={Boolean(selected || isolated)}
+      canIsolateSelection={Boolean(
+        isolated || (selected && !hidden.has(selected)),
+      )}
+      status={status}
+      assembled={!explosion && !isolated && !transparent.size && !hidden.size}
+      explosion={explosion}
+      isolated={isolated !== null}
+      transparent={transparent.size > 0}
+      transparentHousing={Boolean(educational)}
+      setMode={setMode}
+      setExplosion={setExplosion}
+    />
+  )
+
   return (
     <section
-      ref={section}
       className="viewer-layout viewer-engineering"
+      style={
+        {
+          '--parts-size': `${partsWidth}px`,
+          '--info-size': `${infoWidth}px`,
+        } as CSSProperties
+      }
       data-asset-classification={educational?.classification}
       data-asset-revision={educational?.revision}
       data-panel={panelOpen ? 'open' : 'closed'}
-      aria-label={t.explorer}
+      data-info-panel={infoOpen ? 'open' : 'closed'}
+      aria-label={t.cadHomeTitle}
     >
       <div className="viewer-topbar">
         <button
@@ -250,7 +401,6 @@ export function LoadedViewer({
             {inspection.clear}
           </button>
         )}
-        {fullscreenError && <span role="status">{labels.fullscreenError}</span>}
       </div>
       <div className="viewer-card">
         {!asset.cad && !educational && (
@@ -267,7 +417,10 @@ export function LoadedViewer({
           </header>
         )}
         <div
+          ref={stage}
           className="viewer-stage"
+          tabIndex={-1}
+          data-fullscreen={fullscreen}
           data-model-status={status}
           data-selected={selected ?? ''}
           data-explosion={explosion}
@@ -312,6 +465,65 @@ export function LoadedViewer({
               changeFullscreen={() => void changeFullscreen()}
             />
           )}
+          {fullscreen && (
+            <>
+              <div className="fullscreen-inspection-controls">
+                <button
+                  type="button"
+                  ref={motorDetailsButton}
+                  aria-expanded={drawer === 'motor'}
+                  aria-controls={drawerId}
+                  onClick={() => setDrawer(drawer === 'motor' ? null : 'motor')}
+                >
+                  <Info size={16} aria-hidden="true" />
+                  {inspection.motorTab}
+                </button>
+                {selected && (
+                  <button
+                    type="button"
+                    ref={partDetailsButton}
+                    aria-expanded={drawer === 'part'}
+                    aria-controls={drawerId}
+                    onClick={() => setDrawer(drawer === 'part' ? null : 'part')}
+                  >
+                    {inspection.partTab}
+                  </button>
+                )}
+              </div>
+              <section
+                id={drawerId}
+                className="fullscreen-inspection"
+                aria-labelledby={drawer ? drawerTitleId : undefined}
+                hidden={!drawer}
+              >
+                {drawer && (
+                  <div className="fullscreen-inspection-wipe" key={drawer}>
+                    <header>
+                      <h3 id={drawerTitleId}>
+                        {drawer === 'part'
+                          ? componentName(selected)
+                          : inspection.overview}
+                      </h3>
+                      <button
+                        type="button"
+                        aria-label={inspection.closeDetails}
+                        onClick={closeDrawer}
+                      >
+                        <X size={18} aria-hidden="true" />
+                      </button>
+                    </header>
+                    <div className="fullscreen-inspection-body">
+                      {inspectionContent(
+                        drawer === 'part' ? selected : null,
+                        true,
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+              <div className="fullscreen-modes">{modeControls}</div>
+            </>
+          )}
           <p className="stage-hint" role="status">
             {active ? (
               <>
@@ -329,23 +541,7 @@ export function LoadedViewer({
             )}
           </p>
         </div>
-        <ViewerModes
-          capabilities={capabilities}
-          hasSelection={Boolean(selected || isolated)}
-          canIsolateSelection={Boolean(
-            isolated || (selected && !hidden.has(selected)),
-          )}
-          status={status}
-          assembled={
-            !explosion && !isolated && !transparent.size && !hidden.size
-          }
-          explosion={explosion}
-          isolated={isolated !== null}
-          transparent={transparent.size > 0}
-          transparentHousing={Boolean(educational)}
-          setMode={setMode}
-          setExplosion={setExplosion}
-        />
+        {!fullscreen && modeControls}
         {status === 'fallback' &&
           asset.cad &&
           asset.cad.engineering?.accuracy !== 'synthetic' && (
@@ -361,10 +557,22 @@ export function LoadedViewer({
         hidden={!panelOpen}
         aria-label={asset.cad || educational ? t.cadComponents : t.components}
       >
-        <h3>{asset.cad || educational ? t.cadComponents : t.components}</h3>
-        {educational && (
-          <p className="cad-component-help">{educationLabels.status}</p>
-        )}
+        <header className="viewer-panel-header">
+          <h3>{asset.cad || educational ? t.cadComponents : t.components}</h3>
+          <button
+            type="button"
+            aria-label={`${controls.collapse} ${t.cadComponents}`}
+            onClick={() => setPanelOpen(false)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </header>
+        <PanelResizeHandle
+          label={`${controls.resize} ${t.cadComponents}`}
+          value={partsWidth}
+          onChange={setPartsWidth}
+          side="left"
+        />
         {asset.cad?.engineering?.accuracy === 'synthetic' && (
           <p className="cad-component-help">{labels.synthetic}</p>
         )}
@@ -431,153 +639,47 @@ export function LoadedViewer({
               {labels.restore}
             </button>
           )}
-        {provenance}
       </aside>
       <aside
         className="viewer-inspection"
+        data-expanded={infoWidth > 288}
+        hidden={!infoOpen}
         data-open={infoOpen}
         aria-label={inspection.title}
       >
-        <header className="inspection-header">
-          <h3>
-            <button
-              type="button"
-              aria-expanded={infoOpen}
-              aria-controls={infoId}
-              onClick={() => setInfoOpen((current) => !current)}
-            >
-              {inspection.title}
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </h3>
+        <PanelResizeHandle
+          label={`${controls.resize} ${inspection.title}`}
+          value={infoWidth}
+          onChange={setInfoWidth}
+          side="right"
+        />
+        <header className="inspection-header viewer-panel-header">
+          <h3>{inspection.title}</h3>
+          <button
+            type="button"
+            aria-label={`${infoWidth > 288 ? controls.reduce : controls.expand} ${inspection.title}`}
+            title={infoWidth > 288 ? controls.reduce : controls.expand}
+            onClick={() => setInfoWidth(infoWidth > 288 ? 288 : 400)}
+          >
+            {infoWidth > 288 ? (
+              <Minimize2 size={16} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={`${controls.collapse} ${inspection.title}`}
+            onClick={() => setInfoOpen(false)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </header>
         <div className="viewer-info" id={infoId} hidden={!infoOpen}>
-          <h4 className="inspection-title">{inspectionTitle}</h4>
-          {educational && infoOpen && (
-            <W22Inspection
-              id={educationalPart?.id}
-              concept={educationalPart?.concept}
-            />
-          )}
-          {part && (
-            <div className="cad-component-help">
-              <h4>{t.cadTechnical}</h4>
-              <dl>
-                <div>
-                  <dt>{labels.envelope}</dt>
-                  <dd>
-                    {part.dimensionsMm
-                      .map((value) =>
-                        new Intl.NumberFormat(locale, {
-                          maximumFractionDigits: 2,
-                        }).format(value),
-                      )
-                      .join(' × ')}{' '}
-                    mm
-                  </dd>
-                </div>
-                {part.technical.map((fact) => (
-                  <div key={fact.key}>
-                    <dt>{fact.key === 'mounting' ? t.mounting : fact.key}</dt>
-                    <dd>
-                      <a href={fact.sourceUrl}>{fact.value}</a>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              {!capabilities.verifiedMeasurements && (
-                <p>{labels.measurements}</p>
-              )}
-            </div>
-          )}
-          {!asset.cad && !educational && (
-            <p className="inspection-details">
-              {selected
-                ? inspection.unavailable
-                : inspection.file + ' � ' + asset.fileName}
-            </p>
-          )}
-          {asset.cad && infoOpen && (
-            <ViewerCatalogPanel cad={asset.cad} component={part} />
-          )}
+          {infoOpen && !fullscreen && inspectionContent(selected)}
+          {infoOpen && !fullscreen && selected && provenance}
         </div>
       </aside>
-    </section>
-  )
-}
-export function MotorViewer() {
-  const { t } = usePreferences()
-  const [asset, setAsset] = useState<LocalModel | null>(null)
-  const [revision, setRevision] = useState(0)
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
-  const currentRequest = useRef(0)
-
-  useEffect(
-    () => () => {
-      currentRequest.current += 1
-    },
-    [],
-  )
-
-  useEffect(
-    () => () => {
-      if (asset)
-        void import('./localModel').then(({ disposeModel }) =>
-          disposeModel(asset.root),
-        )
-    },
-    [asset],
-  )
-
-  async function open(file: File) {
-    const request = ++currentRequest.current
-    setStatus('loading')
-    try {
-      const { openLocalModel, disposeModel } = await import('./localModel')
-      const next = await openLocalModel(file)
-      if (currentRequest.current !== request) {
-        disposeModel(next.root)
-        return
-      }
-      setAsset(next)
-      setRevision(request)
-      setStatus('idle')
-    } catch {
-      if (currentRequest.current === request) setStatus('error')
-    }
-  }
-
-  return (
-    <section className="asset-workbench" aria-labelledby="asset-heading">
-      <div className="asset-heading">
-        <div>
-          <h2 id="asset-heading">{t.assetHeading}</h2>
-          <p id="asset-help">{t.assetHelp}</p>
-        </div>
-        <label className="file-control button button-primary">
-          <Upload size={18} aria-hidden="true" />
-          {t.chooseFile}
-          <input
-            type="file"
-            accept=".glb,model/gltf-binary"
-            aria-label={t.chooseFile}
-            aria-describedby="asset-help"
-            disabled={status === 'loading'}
-            onChange={(event) => {
-              const [file] = Array.from(event.currentTarget.files ?? [])
-              event.currentTarget.value = ''
-              if (file) void open(file)
-            }}
-          />
-        </label>
-      </div>
-      {status === 'loading' && <p role="status">{t.loading}</p>}
-      {status === 'error' && (
-        <p className="asset-error" role="alert">
-          {t.fileError}
-        </p>
-      )}
-      {asset && <LoadedViewer asset={asset} key={revision} />}
     </section>
   )
 }

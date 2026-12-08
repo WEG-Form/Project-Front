@@ -1,5 +1,7 @@
 # Model pipeline
 
+The [industrial modeling library](INDUSTRIAL_MODELING_LIBRARY.md) defines the reusable educational authoring components, material presets, declarative motor input, validation, export and W22 regression gate. It preserves the existing runtime manifest and keeps illustrative geometry outside engineering measurement workflows.
+
 The [WEG CAD integration](WEG_CAD_INTEGRATION.md) documents manufacturer STEP acquisition, mesh conversion, source hashing and scale verification. Model files and archives are generated in the ignored local workspace. The delivered files preserve CAD coordinates in SI metres and retain each source group.
 
 The browser also accepts a self-contained GLB 2.0 selected from the user's device. It opens the file locally. The viewer caps files at 32 MiB and accessors at five million elements. The fixtures under `Project-Front/tests/fixtures` exercise mesh selection, hierarchical occurrences and explosion independently of restricted assets.

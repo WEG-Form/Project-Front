@@ -17,10 +17,8 @@ test('opens and operates the educational W22 independently of the official CAD c
     localStorage.setItem('form.theme', 'dark')
   })
   await page.goto('/')
-  const selector = page.getByLabel('Modelo CAD')
-  await selector.selectOption('w22-educational')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
-  await expect(viewer).toHaveAttribute('data-asset-revision', '2')
+  await expect(viewer).toHaveAttribute('data-asset-revision', '5')
   await expect(
     viewer.locator('[data-model-status="ready"] canvas'),
   ).toBeVisible({ timeout: 15_000 })
@@ -28,7 +26,7 @@ test('opens and operates the educational W22 independently of the official CAD c
     viewer.getByText('Modelo educativo com proporções ilustrativas.', {
       exact: false,
     }),
-  ).toBeVisible()
+  ).toHaveCount(0)
   await expect(viewer.locator('.component-panel ul button')).toHaveCount(12)
 
   const mode = viewer.getByRole('button', { name: 'Transparente', exact: true })
@@ -57,23 +55,26 @@ test('opens and operates the educational W22 independently of the official CAD c
   await viewer.getByRole('button', { name: 'Montado', exact: true }).click()
   await expect(slider).toHaveValue('0')
   await expect(mode).toHaveAttribute('aria-pressed', 'false')
-  await selector.selectOption('od5-b3')
-  await expect(viewer).toHaveCount(0)
-  await expect(page.locator('[data-model-status="ready"] canvas')).toBeVisible({
-    timeout: 15_000,
-  })
+  await expect(page.locator('.viewer-stage')).toHaveCount(1)
+  await expect(page.getByLabel('Modelo CAD')).toHaveCount(0)
 })
 
-test('loads the preserved W22 baseline by explicit revision query', async ({
+test('always opens the studio W22, including with legacy URLs', async ({
   page,
 }) => {
-  test.skip(process.env.FORM_E2E_CAD !== '1', 'Uses the local CAD catalog')
-  await page.addInitScript(() => localStorage.setItem('form.locale', 'pt-BR'))
-  await page.goto('/?w22=baseline')
-  await page.getByLabel('Modelo CAD').selectOption('w22-educational')
+  const requests: string[] = []
+  page.on('request', (request) =>
+    requests.push(new URL(request.url()).pathname),
+  )
+  await page.goto('/explorer?w22=baseline')
+  await expect(page).toHaveURL('/?w22=baseline')
   const viewer = page.locator('[data-asset-classification="EDUCATIONAL"]')
-  await expect(viewer).toHaveAttribute('data-asset-revision', '1')
+  await expect(viewer).toHaveAttribute('data-asset-revision', '5')
   await expect(
     viewer.locator('[data-model-status="ready"] canvas'),
   ).toBeVisible({ timeout: 15_000 })
+  expect(requests.filter((path) => path.endsWith('.glb'))).toEqual([
+    expect.stringMatching(/w22-studio-.*\.glb$/),
+  ])
+  expect(requests.some((path) => path.startsWith('/api/cad'))).toBe(false)
 })

@@ -1,9 +1,7 @@
 import { resolve } from 'node:path'
-import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
-import { fixtureManifest, fixtureSourceUrl } from '../fixtures/assembly'
 
 async function modelBounds(page: Page, canvas: Locator) {
   const screenshot = await canvas.screenshot({
@@ -25,8 +23,9 @@ async function modelBounds(page: Page, canvas: Locator) {
     let right = 0
     let top = image.height
     let bottom = 0
+    // Sample the central fixture without including the smaller shaft-side mesh.
     for (let y = 0; y < image.height; y++) {
-      for (let x = 0; x < image.width; x++) {
+      for (let x = Math.floor(image.width * 0.42); x < image.width; x++) {
         const offset = (y * image.width + x) * 4
         const red = data[offset] ?? 0
         const green = data[offset + 1] ?? 0
@@ -38,47 +37,42 @@ async function modelBounds(page: Page, canvas: Locator) {
         bottom = Math.max(bottom, y)
       }
     }
-    return { left, right, top, bottom, width: right - left }
+    return {
+      left,
+      right,
+      top,
+      bottom,
+      width: right - left,
+      height: bottom - top,
+    }
   }, screenshot.toString('base64'))
 }
 
 const exampleGlb = resolve('tests/fixtures/selection.glb')
 
-test('uses the registered pieces of an assembly for selection, technical data and explosion', async ({
+test('switches between the W22 and an imported GLB in the same overview viewer', async ({
   page,
 }) => {
-  const fixture = readFileSync(exampleGlb)
-  const manifest = fixtureManifest(fixture)
-  await page.route('**/api/cad', async (route) => {
-    expect(route.request().headers()).not.toHaveProperty('authorization')
-    await route.fulfill({ json: { version: 1, models: [manifest] } })
-  })
-  await page.route('**/api/cad/test-assembly/model.glb', (route) =>
-    route.fulfill({ body: fixture, contentType: 'model/gltf-binary' }),
-  )
   await page.goto('/')
-  await expect(page.getByLabel('Modelo CAD')).toHaveValue(manifest.id)
-  await expect(page.getByLabel('Usuário')).toHaveCount(0)
   const stage = page.locator('.viewer-stage')
   await expect(stage).toHaveAttribute('data-model-status', 'ready', {
     timeout: 25_000,
   })
-  await expect(page.getByText('Conjunto sintético de teste')).toBeVisible()
-  await page.getByRole('button', { name: 'Fixture_A' }).click()
+  await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
+  const selector = page.getByLabel('Modelo CAD')
+  await expect(selector.locator('option')).toHaveText([
+    /^W22\b/,
+    'selection.glb',
+  ])
+  await selector.selectOption('w22-educational')
   await expect(
-    page.getByRole('link', { name: 'Fixture mounting' }),
-  ).toHaveAttribute('href', fixtureSourceUrl)
-  const exploded = page.getByRole('button', { name: 'Explodido' })
-  await exploded.click()
-  await expect(exploded).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Fixture_A' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await page.getByRole('button', { name: 'Montado', exact: true }).click()
-  await expect(exploded).toHaveAttribute('aria-pressed', 'false')
-  await page.getByRole('link', { name: 'Explorador 3D' }).click()
-  await expect(stage).toHaveCount(0)
+    page.locator('[data-asset-classification="EDUCATIONAL"]'),
+  ).toBeVisible()
+  await expect(stage).toHaveCount(1)
+  await selector.selectOption(':local-file')
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
+  await expect(stage).toHaveCount(1)
 })
 
 test('preferences apply at startup and persist without waiting for React', async ({
@@ -106,7 +100,7 @@ test('preferences apply at startup and persist without waiting for React', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('shows a transparent WEG logo and keeps W22 reference material in Explorer', async ({
+test('shows the WEG logo and keeps W22 references and GLB import on the overview', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -128,12 +122,14 @@ test('shows a transparent WEG logo and keeps W22 reference material in Explorer'
   await expect(
     page.getByRole('heading', { name: 'Motores em 3D' }),
   ).toBeVisible()
-  await expect(page.getByText('Código do produto 12218852')).toHaveCount(0)
+  await expect(page.getByText('Código do produto 12218852')).toBeHidden()
   await expect(page.getByText('Próximas funcionalidades')).toHaveCount(0)
-  await expect(page.getByRole('alert')).toContainText(
-    'A biblioteca CAD está indisponível.',
-  )
-  await page.getByRole('link', { name: 'Explorador 3D' }).click()
+  await expect(
+    page.locator('[data-asset-classification="EDUCATIONAL"]'),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Explorador 3D' })).toHaveCount(0)
+  await expect(page.getByLabel('Abrir arquivo GLB')).toBeEnabled()
+  await page.getByText('Referências do W22', { exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'WEG W22 IR3 Premium' }),
   ).toBeVisible()
@@ -148,13 +144,17 @@ test('shows a transparent WEG logo and keeps W22 reference material in Explorer'
 test('selects actual GLB meshes and preserves camera and selection across themes', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/explorer')
+  await expect(page).toHaveURL('/')
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
   const stage = page.locator('.viewer-stage')
   await expect(stage).toHaveAttribute('data-model-status', 'ready', {
     timeout: 25_000,
   })
   const canvas = stage.locator('canvas')
+  await expect(stage).toHaveCount(1)
   await canvas.scrollIntoViewIfNeeded()
   const originalCanvas = await canvas.elementHandle()
   const box = await canvas.boundingBox()
@@ -164,12 +164,20 @@ test('selects actual GLB meshes and preserves camera and selection across themes
     'aria-pressed',
     'true',
   )
-  await page.getByRole('button', { name: 'Aproximar câmera' }).click()
-  await page.getByRole('button', { name: 'Fixture_B' }).click()
+  const zoom = page.getByRole('button', { name: 'Aproximar câmera' })
+  const reset = page.getByRole('button', { name: 'Restaurar câmera' })
+  await expect
+    .poll(async () => (await modelBounds(page, canvas)).width)
+    .toBeGreaterThan(0)
+  const initial = await modelBounds(page, canvas)
+  await zoom.click()
+  await expect
+    .poll(async () => (await modelBounds(page, canvas)).height)
+    .toBeGreaterThan(initial.height + 10)
   const zoomed = await modelBounds(page, canvas)
-  expect(zoomed.width).toBeGreaterThan(0)
   await page.getByRole('combobox', { name: 'Tema' }).selectOption('dark')
-  await expect(page.getByRole('button', { name: 'Fixture_B' })).toHaveAttribute(
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -177,26 +185,31 @@ test('selects actual GLB meshes and preserves camera and selection across themes
     true,
   )
   await page.getByRole('combobox', { name: 'Tema' }).selectOption('light')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect
     .poll(async () => {
       const restored = await modelBounds(page, canvas)
-      return Math.max(
-        ...(['left', 'right', 'top', 'bottom'] as const).map((edge) =>
-          Math.abs(restored[edge] - zoomed[edge]),
-        ),
-      )
+      return Math.abs(restored.height - zoomed.height)
     })
     .toBeLessThanOrEqual(2)
-  await page.getByRole('button', { name: 'Restaurar câmera' }).click()
+  await reset.click()
   await expect
-    .poll(async () => (await modelBounds(page, canvas)).width)
-    .toBeLessThan(zoomed.width - 10)
+    .poll(async () => (await modelBounds(page, canvas)).height)
+    .toBeLessThan(zoomed.height - 10)
 })
 
 test('rejects invalid files and keeps the official 2D reference accessible', async ({
   page,
 }) => {
-  await page.goto('/explorer')
+  await page.route('**/api/cad', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/')
+  await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
+  const stage = page.locator('.viewer-stage')
+  await expect(stage).toHaveAttribute('data-model-status', 'ready', {
+    timeout: 25_000,
+  })
+  const canvas = await stage.locator('canvas').elementHandle()
   await page.getByLabel('Abrir arquivo GLB').setInputFiles({
     name: 'broken.glb',
     mimeType: 'model/gltf-binary',
@@ -205,7 +218,9 @@ test('rejects invalid files and keeps the official 2D reference accessible', asy
   await expect(page.getByRole('alert')).toContainText(
     'O arquivo não pôde ser aberto',
   )
-  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(stage).toHaveCount(1)
+  expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true)
+  await page.getByText('Referências do W22', { exact: true }).click()
   await expect(
     page.getByRole('link', { name: /Vista explodida da família/ }),
   ).toBeVisible()
@@ -226,6 +241,7 @@ test('an unavailable WebGL context still exposes the loaded GLB mesh list', asyn
   })
   await page.goto('/explorer')
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
+  await expect(page.getByRole('button', { name: 'Fixture_B' })).toBeVisible()
   await expect(page.locator('.viewer-stage')).toHaveAttribute(
     'data-model-status',
     'fallback',

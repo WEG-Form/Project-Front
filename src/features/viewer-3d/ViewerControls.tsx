@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Rotate3d,
   Focus,
-  ScanLine,
   SquareDashed,
 } from 'lucide-react'
 import { Fragment, useId, useState } from 'react'
@@ -189,13 +188,6 @@ export function ViewerModes({
         : labels.separatedOnly,
     },
     {
-      id: 'section',
-      name: labels.sectionMode,
-      Icon: ScanLine,
-      selected: false,
-      reason: labels.noSection,
-    },
-    {
       id: 'transparent',
       name: labels.transparentMode,
       Icon: SquareDashed,
@@ -246,7 +238,7 @@ export function ViewerModes({
                 title={reason || name}
                 onClick={() => {
                   setNoticeMode(reason ? id : undefined)
-                  if (!reason && id !== 'section') setMode(id)
+                  if (!reason) setMode(id)
                 }}
               >
                 <Icon size={19} aria-hidden="true" />

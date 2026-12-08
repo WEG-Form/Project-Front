@@ -1,7 +1,6 @@
 import {
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   ClipboardList,
   Globe2,
   Layers3,
@@ -10,7 +9,14 @@ import {
   Search,
   Sun,
 } from 'lucide-react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { usePreferences } from './PreferencesProvider'
@@ -21,7 +27,7 @@ import {
   wegCadLibrary,
   wegProduct,
 } from './references'
-import { MotorViewer } from '../features/viewer-3d/MotorViewer'
+import { PageScrollbar } from './PageScrollbar'
 import { CadLibrary } from '../features/viewer-3d/CadLibrary'
 import {
   ProductCatalog,
@@ -72,11 +78,6 @@ function PreferenceSelect<Value extends string>({
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="preference-chevron"
-        size={14}
-        aria-hidden="true"
-      />
     </label>
   )
 }
@@ -103,10 +104,6 @@ function Header() {
         <nav className="main-nav" aria-label={t.brand}>
           <NavLink to="/" end>
             {t.home}
-          </NavLink>
-          <NavLink to="/explorer" aria-label={t.explorer}>
-            <span className="primary-nav-full">{t.explorer}</span>
-            <span className="primary-nav-short">3D</span>
           </NavLink>
           <NavLink to="/catalog">{discovery.catalog}</NavLink>
           <NavLink to="/scope" aria-label={t.scope}>
@@ -193,9 +190,14 @@ function ProductReference() {
 }
 
 function Home() {
+  const { t } = usePreferences()
   return (
     <div className="wrap home-page cad-workspace" data-enter>
       <CadLibrary />
+      <details className="workspace-references" id="motor-references">
+        <summary>{t.motorReferences}</summary>
+        <ProductReference />
+      </details>
     </div>
   )
 }
@@ -259,25 +261,9 @@ function Scope() {
   )
 }
 
-function Explorer() {
-  const { t } = usePreferences()
-  return (
-    <div className="wrap inner-page explorer-page">
-      <header className="page-heading">
-        <div className="eyebrow">
-          <span className="eyebrow-rule" />
-          {t.tag}
-        </div>
-        <h1>{t.explorer}</h1>
-        <p>{t.explorerIntro}</p>
-        <Link className="button explorer-library-link" to="/#cad-library">
-          {t.cadHomeTitle}
-        </Link>
-      </header>
-      <MotorViewer />
-      <ProductReference />
-    </div>
-  )
+function ExplorerRedirect() {
+  const { search, hash } = useLocation()
+  return <Navigate replace to={{ pathname: '/', search, hash }} />
 }
 
 export function App() {
@@ -293,10 +279,7 @@ export function App() {
   }, [pathname])
 
   return (
-    <div
-      className="app"
-      data-workspace={pathname === '/' || pathname === '/explorer'}
-    >
+    <div className="app" data-workspace={pathname === '/'}>
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
@@ -304,7 +287,7 @@ export function App() {
       <main id="main" tabIndex={-1} ref={main}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/explorer" element={<Explorer />} />
+          <Route path="/explorer" element={<ExplorerRedirect />} />
           <Route path="/scope" element={<Scope />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/catalog" element={<ProductCatalog />} />
@@ -331,6 +314,7 @@ export function App() {
           <span>{t.projectFoot}</span>
         </div>
       </footer>
+      <PageScrollbar />
     </div>
   )
 }

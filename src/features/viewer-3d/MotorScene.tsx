@@ -12,6 +12,7 @@ import {
   AgXToneMapping,
   SRGBColorSpace,
   Box3,
+  Group,
   Raycaster,
   Vector2,
   PMREMGenerator,
@@ -32,9 +33,9 @@ import { GeometryContactShadow } from './GeometryContactShadow'
 
 const localCamera: [number, number, number] = [6.8, 4.1, 9.5]
 const catalogCamera: [number, number, number] = [-7.1, 4.1, 9.3]
+const compactW22Camera: [number, number, number] = [-7.1, 4.1, -9.3]
 const cameraFrustum = { fov: 25, near: 0.02, far: 100 }
 const emptyComponents = new Set<string>()
-const animationDuration = 0.22
 
 type SceneProps = {
   asset: LocalModel
@@ -66,7 +67,7 @@ function Motor({
   pose: RefObject<number>
 }) {
   const { gl, invalidate } = useThree()
-  const animation = useRef({ current: 0, from: 0, target: 0, elapsed: 0 })
+  const animation = useRef({ from: 0, target: 0, elapsed: 0, duration: 0 })
   const appearance = useMemo(() => createComponentAppearance(asset), [asset])
   const visibleSelection =
     selected && isComponentShown(selected, hidden, isolated) ? selected : null
@@ -105,31 +106,34 @@ function Motor({
 
   useLayoutEffect(() => {
     const state = animation.current
-    state.from = state.current
+    state.from = pose.current
     state.target = explosion
-    state.elapsed = window.matchMedia('(prefers-reduced-motion: reduce)')
+    state.elapsed = 0
+    state.duration = window.matchMedia('(prefers-reduced-motion: reduce)')
       .matches
-      ? animationDuration
-      : 0
+      ? 0
+      : 0.12 + 1.13 * Math.abs(explosion - state.from)
     invalidate()
-  }, [explosion, invalidate])
+  }, [explosion, invalidate, pose])
 
   useFrame((_, delta) => {
     if (appearance.animating && appearance.advance(Math.min(delta, 1 / 30)))
       invalidate()
     const state = animation.current
-    if (state.current === state.target) return
-    state.elapsed += Math.min(delta, 1 / 30)
-    const progress = Math.min(state.elapsed / animationDuration, 1)
-    const eased = progress * progress * (3 - 2 * progress)
-    state.current =
+    if (pose.current === state.target) return
+    // The clock also includes time spent idle between demand-driven frames.
+    state.elapsed += Math.min(delta, state.elapsed ? 0.1 : 1 / 60)
+    const progress = state.duration
+      ? Math.min(state.elapsed / state.duration, 1)
+      : 1
+    const eased = progress ** 3 * (10 + progress * (6 * progress - 15))
+    pose.current =
       progress === 1
         ? state.target
         : state.from + eased * (state.target - state.from)
-    setDisplayPose(asset, state.current)
-    pose.current = state.current
+    setDisplayPose(asset, pose.current)
     if (progress < 1) invalidate()
-  })
+  }, -1)
 
   return (
     <>
@@ -324,6 +328,32 @@ function AssemblyShadow({ asset }: { asset: LocalModel }) {
   )
 }
 
+function MotorShadow({
+  asset,
+  dark,
+  pose,
+  enabled,
+}: {
+  asset: LocalModel
+  dark: boolean
+  pose: RefObject<number>
+  enabled: boolean
+}) {
+  const shadow = useRef<Group>(null)
+  useFrame(() => {
+    if (shadow.current) shadow.current.visible = enabled && pose.current === 0
+  })
+  return (
+    <group ref={shadow}>
+      {asset.industrialQuality === 'balanced' ? (
+        <GeometryContactShadow asset={asset} dark={dark} />
+      ) : (
+        <AssemblyShadow asset={asset} />
+      )}
+    </group>
+  )
+}
+
 export default function MotorScene({
   theme,
   command,
@@ -336,7 +366,14 @@ export default function MotorScene({
 }: SceneProps) {
   const cad = Boolean(props.asset.cad || props.asset.educational)
   const quality = props.asset.industrialQuality
-  const position = cad ? catalogCamera : localCamera
+  const compactW22 =
+    props.asset.educational?.id === 'w22-educational' &&
+    ['4', '5'].includes(props.asset.educational.revision)
+  const position = compactW22
+    ? compactW22Camera
+    : cad
+      ? catalogCamera
+      : localCamera
   const { capabilities } = props.asset
   const pose = useRef(0)
   const level = capabilities.explodedView ? explosion : 0
@@ -344,6 +381,7 @@ export default function MotorScene({
   const effectiveIsolation = capabilities.isolation ? isolated : null
   return (
     <Canvas
+      shadows={compactW22 && quality === 'balanced'}
       camera={{ position, ...cameraFrustum }}
       dpr={[1, quality === 'performance' ? 1.2 : 1.5]}
       frameloop="demand"
@@ -359,8 +397,19 @@ export default function MotorScene({
     >
       {quality ? (
         <>
-          <IndustrialLights dark={theme === 'dark'} />
-          <IndustrialEnvironment />
+          <IndustrialLights
+            dark={theme === 'dark'}
+            compact={compactW22}
+            shadows={
+              compactW22 &&
+              quality === 'balanced' &&
+              !props.selected &&
+              !transparent.size &&
+              !effectiveIsolation &&
+              !level
+            }
+          />
+          <IndustrialEnvironment compact={compactW22} />
         </>
       ) : (
         <>
@@ -393,15 +442,14 @@ export default function MotorScene({
           {cad && <StudioEnvironment />}
         </>
       )}
-      {cad &&
-        !level &&
-        !effectiveIsolation &&
-        !effectiveHidden.size &&
-        (quality === 'balanced' ? (
-          <GeometryContactShadow asset={props.asset} dark={theme === 'dark'} />
-        ) : (
-          <AssemblyShadow asset={props.asset} />
-        ))}
+      {cad && (
+        <MotorShadow
+          asset={props.asset}
+          dark={theme === 'dark'}
+          pose={pose}
+          enabled={!effectiveIsolation && !effectiveHidden.size}
+        />
+      )}
       <Fragment key={props.asset.root.uuid}>
         <Motor
           {...props}

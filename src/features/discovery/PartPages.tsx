@@ -1,4 +1,10 @@
-import { ArrowRight, GitCompareArrows, Search } from 'lucide-react'
+import {
+  ArrowRight,
+  GitCompareArrows,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react'
+import { controlMessages } from '../../locales/controlMessages'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
@@ -102,6 +108,7 @@ function Filter({
 
 export function PartsExplorer() {
   const t = usePartText()
+  const controls = controlMessages[usePreferences().locale]
   const [params, setParams] = useSearchParams()
   const term = params.get('q') ?? ''
   const category = params.get('category') ?? ''
@@ -172,72 +179,85 @@ export function PartsExplorer() {
           {t.identify} <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <form
-        className="discovery-filters part-search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const value = new FormData(event.currentTarget).get('q')
-          update('q', typeof value === 'string' ? value.trim() : '')
-        }}
-        role="search"
-        aria-label={t.explore}
-      >
-        <label className="discovery-field">
-          {t.nameOrCode}
-          <input
-            key={term}
-            type="search"
-            name="q"
-            maxLength={100}
-            defaultValue={term}
-            placeholder={t.example}
-          />
-        </label>
-        <button className="button button-primary" type="submit">
-          <Search size={17} aria-hidden="true" />
-          {t.search}
-        </button>
-      </form>
-      <div className="discovery-filters">
-        <QueryState query={categories}>
-          <Filter
-            label={t.system}
-            value={category}
-            options={categories.data?.items ?? []}
-            first={t.unfiltered}
-            onChange={(value) => update('category', value)}
-          />
-        </QueryState>
-        {knownRegions.length > 0 && (
-          <Filter
-            label={t.region}
-            value={region}
-            options={knownRegions}
-            first={t.unfiltered}
-            onChange={(value) => update('region', value)}
-          />
-        )}
-        {attributeOptions.length > 0 && (
-          <Filter
-            label={t.characteristic}
-            value={characteristic}
-            options={attributeOptions}
-            first={t.unfiltered}
-            onChange={(value) => update('characteristic', value)}
-          />
-        )}
-        {family && (
-          <QueryState query={families}>
+      <section className="part-filter-panel" aria-label={controls.filters}>
+        <div className="part-filter-heading">
+          <h2>
+            <SlidersHorizontal size={18} aria-hidden="true" />
+            {controls.filters}
+          </h2>
+          {(term || category || family || region || characteristic) && (
+            <button type="button" onClick={() => setParams({})}>
+              {controls.clearFilters}
+            </button>
+          )}
+        </div>
+        <form
+          className="discovery-filters part-search"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const value = new FormData(event.currentTarget).get('q')
+            update('q', typeof value === 'string' ? value.trim() : '')
+          }}
+          role="search"
+          aria-label={t.explore}
+        >
+          <label className="discovery-field">
+            {t.nameOrCode}
+            <input
+              key={term}
+              type="search"
+              name="q"
+              maxLength={100}
+              defaultValue={term}
+              placeholder={t.example}
+            />
+          </label>
+          <button className="button button-primary" type="submit">
+            <Search size={17} aria-hidden="true" />
+            {t.search}
+          </button>
+        </form>
+        <div className="discovery-filters">
+          <QueryState query={categories}>
             <Filter
-              label={t.family}
-              value={family}
-              options={selectedOptions(families.data?.items, [family])}
+              label={t.system}
+              value={category}
+              options={categories.data?.items ?? []}
               first={t.unfiltered}
-              onChange={(value) => update('family', value)}
+              onChange={(value) => update('category', value)}
             />
           </QueryState>
-        )}
-      </div>
+          {knownRegions.length > 0 && (
+            <Filter
+              label={t.region}
+              value={region}
+              options={knownRegions}
+              first={t.unfiltered}
+              onChange={(value) => update('region', value)}
+            />
+          )}
+          {attributeOptions.length > 0 && (
+            <Filter
+              label={t.characteristic}
+              value={characteristic}
+              options={attributeOptions}
+              first={t.unfiltered}
+              onChange={(value) => update('characteristic', value)}
+            />
+          )}
+          {family && (
+            <QueryState query={families}>
+              <Filter
+                label={t.family}
+                value={family}
+                options={selectedOptions(families.data?.items, [family])}
+                first={t.unfiltered}
+                onChange={(value) => update('family', value)}
+              />
+            </QueryState>
+          )}
+        </div>
+      </section>
       <QueryState query={results} empty={t.noMatches}>
         {results.data && (
           <>

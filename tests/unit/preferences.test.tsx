@@ -17,7 +17,7 @@ function PreferencesProbe() {
   const { t, changeTheme, changeLocale } = usePreferences()
   return (
     <>
-      <p>{t.explorer}</p>
+      <p>{t.motorReferences}</p>
       <button onClick={() => changeTheme('dark')}>Dark</button>
       <button onClick={() => changeTheme('system')}>System</button>
       <button onClick={() => changeLocale('en-US')}>English</button>
@@ -58,7 +58,7 @@ test('tracks system changes in automatic mode and retains explicit preferences',
     await user.click(screen.getByRole('button', { name: 'English' }))
     expect(root).toHaveAttribute('data-theme', 'dark')
     expect(root).toHaveAttribute('lang', 'en-US')
-    expect(screen.getByText('3D Explorer')).toBeInTheDocument()
+    expect(screen.getByText('W22 references')).toBeInTheDocument()
     expect(localStorage.getItem('form.theme')).toBe('dark')
     expect(localStorage.getItem('form.locale')).toBe('en-US')
     await user.click(screen.getByRole('button', { name: 'System' }))

@@ -1,5 +1,5 @@
 import { OrbitControls } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { ComponentRef, RefObject } from 'react'
 import { MathUtils, MOUSE, PerspectiveCamera, TOUCH, Vector3 } from 'three'
@@ -98,10 +98,43 @@ export default function ViewerCamera({
   const lastSequence = useRef<number | null>(null)
   const adjusted = useRef(false)
   const lastSize = useRef<{ width: number; height: number } | null>(null)
+  const framing = useRef<{
+    fromLevel: number
+    toLevel: number
+    fromPosition: Vector3
+    toPosition: Vector3
+    fromTarget: Vector3
+    toTarget: Vector3
+  } | null>(null)
   const { camera, invalidate, size } = useThree()
   const markAdjusted = useCallback(() => {
     adjusted.current = true
+    framing.current = null
   }, [])
+
+  useFrame(() => {
+    const orbit = controls.current
+    const transition = framing.current
+    if (!orbit || !transition) return
+    const progress = MathUtils.clamp(
+      (pose.current - transition.fromLevel) /
+        (transition.toLevel - transition.fromLevel),
+      0,
+      1,
+    )
+    camera.position.lerpVectors(
+      transition.fromPosition,
+      transition.toPosition,
+      progress,
+    )
+    orbit.target.lerpVectors(
+      transition.fromTarget,
+      transition.toTarget,
+      progress,
+    )
+    orbit.update()
+    if (progress === 1) framing.current = null
+  })
 
   useLayoutEffect(() => {
     const orbit = controls.current
@@ -138,6 +171,7 @@ export default function ViewerCamera({
     }
 
     if (isolated !== lastIsolation.current) {
+      framing.current = null
       if (isolated) {
         if (!previousPose.current) {
           previousPose.current = {
@@ -155,6 +189,7 @@ export default function ViewerCamera({
       adjusted.current = true
       lastIsolation.current = isolated
     } else if (command && command.sequence !== lastSequence.current) {
+      framing.current = null
       lastSequence.current = command.sequence
       adjusted.current = true
       const { action } = command
@@ -178,8 +213,28 @@ export default function ViewerCamera({
         fit(direction, { targetId: command.targetId })
       }
     } else if (poseChanged) {
+      const fromLevel = pose.current
+      const fromPosition = camera.position.clone()
+      const fromTarget = orbit.target.clone()
       fit(currentDirection)
+      framing.current = null
+      if (
+        fromLevel !== explosion &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        framing.current = {
+          fromLevel,
+          toLevel: explosion,
+          fromPosition,
+          fromTarget,
+          toPosition: camera.position.clone(),
+          toTarget: orbit.target.clone(),
+        }
+        camera.position.copy(fromPosition)
+        orbit.target.copy(fromTarget)
+      }
     } else if (sizeChanged && (!adjusted.current || explosion > 0)) {
+      framing.current = null
       fit(
         adjusted.current ? currentDirection : defaultDirection,
         explosion ? undefined : initialFraming,

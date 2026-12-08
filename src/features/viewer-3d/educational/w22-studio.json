@@ -2,10 +2,10 @@
   "id": "w22-educational",
   "name": "W22",
   "classification": "EDUCATIONAL",
-  "revision": "2",
-  "glbSha256": "a0147bcb1c1427f3071afa4d2be7da0eff38ed1bfb4c9125fe9cdb725e36675f",
-  "bytes": 2646760,
-  "triangles": 63872,
+  "revision": "5",
+  "glbSha256": "7a548de0451136d0e715d2bbe22711db4ebeb45743201d2ded28ea3af0b5eceb",
+  "bytes": 3914888,
+  "triangles": 91258,
   "meshes": 36,
   "components": [
     {
@@ -14,7 +14,7 @@
       "name": "housing",
       "spread": [0, 0, 0],
       "concept": "w22-housing",
-      "materials": ["paint", "rim"],
+      "materials": ["paint", "steel", "plate", "rim"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -27,7 +27,7 @@
       "name": "stator",
       "spread": [0.1, 2.3, 0],
       "concept": "w22-wound-stator",
-      "materials": ["core", "steel", "copper"],
+      "materials": ["lamination", "insulation", "varnish"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -38,9 +38,9 @@
       "id": "rotor",
       "sourcePath": "0.2",
       "name": "rotor",
-      "spread": [0.1, 0.25, 2.45],
+      "spread": [0.1, 0.25, -2.45],
       "concept": "w22-rotor",
-      "materials": ["core", "cage", "steel"],
+      "materials": ["lamination", "cage"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -51,7 +51,7 @@
       "id": "shaft",
       "sourcePath": "0.3",
       "name": "shaft",
-      "spread": [0, -0.4, 3.87],
+      "spread": [0, -0.4, -3.87],
       "concept": null,
       "materials": ["polished", "steel"],
       "originalTransform": {
@@ -64,9 +64,9 @@
       "id": "front-bearing",
       "sourcePath": "0.4",
       "name": "front-bearing",
-      "spread": [-1.88, 0.22, 1.4],
+      "spread": [-1.88, 0.22, -1.4],
       "concept": "w22-front-bearing",
-      "materials": ["steel", "seal", "polished"],
+      "materials": ["polished", "steel", "shieldSteel"],
       "originalTransform": {
         "position": [-1.16, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -77,9 +77,9 @@
       "id": "rear-bearing",
       "sourcePath": "0.5",
       "name": "rear-bearing",
-      "spread": [1.82, -0.54, 1.55],
+      "spread": [1.82, -0.54, -1.55],
       "concept": "w22-rear-bearing",
-      "materials": ["steel", "seal", "polished"],
+      "materials": ["polished", "steel", "shieldSteel"],
       "originalTransform": {
         "position": [1.16, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -92,7 +92,7 @@
       "name": "front-cover",
       "spread": [-2.25, 0, 0],
       "concept": "w22-front-cover",
-      "materials": ["paint", "rim", "seal", "steel"],
+      "materials": ["machinedFace", "paint", "seal", "rim"],
       "originalTransform": {
         "position": [-1.41, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -131,7 +131,7 @@
       "name": "fan-cover",
       "spread": [3.25, 0, 0],
       "concept": "w22-fan-cover",
-      "materials": ["paint", "rim", "steel"],
+      "materials": ["enamel", "steel"],
       "originalTransform": {
         "position": [1.83, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -142,12 +142,12 @@
       "id": "terminal-box",
       "sourcePath": "0.10",
       "name": "terminal-box",
-      "spread": [2, 1.48, 0.24],
+      "spread": [1.72, 2.52, -0.26],
       "concept": "w22-terminal-box",
       "materials": ["paint", "rim", "polymer", "seal", "brass"],
       "originalTransform": {
-        "position": [-0.18, 1.18, 0.1],
-        "quaternion": [0, 0, 0, 1],
+        "position": [-0.18, 0.1, -1.18],
+        "quaternion": [-0.7071067811865476, 0, 0, 0.7071067811865476],
         "scale": [1, 1, 1]
       }
     },
@@ -155,12 +155,12 @@
       "id": "terminal-lid",
       "sourcePath": "0.11",
       "name": "terminal-lid",
-      "spread": [2.05, 1.94, 0.24],
+      "spread": [1.89, 3.15, -0.71],
       "concept": "w22-terminal-box",
       "materials": ["seal", "paint", "steel"],
       "originalTransform": {
-        "position": [-0.18, 1.48, 0.1],
-        "quaternion": [0, 0, 0, 1],
+        "position": [-0.18, 0.1, -1.48],
+        "quaternion": [-0.7071067811865476, 0, 0, 0.7071067811865476],
         "scale": [1, 1, 1]
       }
     }

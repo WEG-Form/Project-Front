@@ -149,7 +149,6 @@ export function W22Inspection({
         </>
       ) : (
         <>
-          <p>{education.status}</p>
           {family && (
             <Link to="/catalog?family=w22">
               {labels.family} · {family.name}

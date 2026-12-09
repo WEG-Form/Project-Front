@@ -34,54 +34,67 @@ export const w60Messages = {
       housing: [
         'Carcaça',
         'Apoia o estator e alinha as tampas de extremidade. Os pés fixam o motor a uma base.',
+        'O corpo central azul tem pés de fixação e grandes aberturas nas extremidades.',
       ],
       'front-cover': [
         'Tampa dianteira',
         'Fecha a carcaça no lado de acionamento e dá apoio ao mancal dianteiro.',
+        'Procure o disco com nervuras ao redor da ponta de eixo que sai do motor.',
       ],
       'rear-cover': [
         'Tampa traseira',
         'Fecha a extremidade oposta ao acionamento e dá apoio ao mancal traseiro.',
+        'Fica na extremidade oposta à ponta de eixo que aciona a carga.',
       ],
       stator: [
         'Estator bobinado',
         'O núcleo laminado acomoda o enrolamento trifásico que gera o campo magnético girante.',
+        'Os feixes de fio cor de cobre contornam as duas bocas do núcleo oco.',
       ],
       rotor: [
         'Rotor de gaiola',
         'As barras condutoras, ligadas por anéis nas extremidades, recebem correntes induzidas e produzem torque.',
+        'O corpo cilíndrico ocupa o centro do estator. Os pacotes de chapas e os anéis ressaltam na vista explodida.',
       ],
       shaft: [
         'Eixo',
         'Transmite torque ao equipamento acionado. A ponta representa um encaixe com chaveta.',
+        'A peça longa de metal tem trechos de diâmetros diferentes e uma ponta com chaveta.',
       ],
       'front-bearing': [
         'Rolamento dianteiro',
         'Apoia o eixo no lado de acionamento. A vista apresenta um exemplo de mancal de rolamento.',
+        'É o anel pequeno entre o rotor e a tampa no lado da ponta de eixo.',
       ],
       'rear-bearing': [
         'Rolamento traseiro',
         'Apoia o eixo no lado oposto ao acionamento. A construção do mancal varia conforme a configuração.',
+        'Na vista explodida, fica entre o rotor e a tampa do lado oposto ao acionamento.',
       ],
       fan: [
         'Ventilador interno',
         'Movimenta ar pelo motor durante o funcionamento. A geometria do impulsor é ilustrativa.',
+        'As pás curvas se distribuem ao redor de um cubo central.',
       ],
       'ventilation-hood': [
         'Capô de ventilação WPII',
         'Conduz o ar de refrigeração pelo conjunto superior e ajuda a proteger as aberturas contra intempéries.',
+        'A cobertura retangular acima da carcaça reúne os painéis de passagem de ar.',
       ],
       'terminal-box': [
         'Caixa de ligação principal',
         'Abriga os terminais de alimentação do estator. A disposição interna é ilustrativa.',
+        'É o compartimento lateral maior. Ao afastar a tampa, os terminais ficam visíveis.',
       ],
       'terminal-lid': [
         'Tampa da caixa de ligação',
         'Fecha o compartimento dos terminais de alimentação.',
+        'É o painel que se separa da abertura da caixa principal na vista explodida.',
       ],
       'auxiliary-box': [
         'Caixa auxiliar',
         'Abriga ligações auxiliares, como as de sensores, conforme a configuração fornecida.',
+        'É a caixa menor fixada na lateral da carcaça.',
       ],
     },
   },
@@ -105,54 +118,67 @@ export const w60Messages = {
       housing: [
         'Frame',
         'Supports the stator and locates the end shields. The feet attach the motor to a base.',
+        'The central blue casting has mounting feet and large openings at both ends.',
       ],
       'front-cover': [
         'Drive-end shield',
         'Closes the drive end of the frame and supports the drive-end bearing.',
+        'Look for the ribbed disc around the shaft extension that projects from the motor.',
       ],
       'rear-cover': [
         'Non-drive-end shield',
         'Closes the opposite end of the frame and supports the non-drive-end bearing.',
+        'It closes the end opposite the shaft extension that drives the load.',
       ],
       stator: [
         'Wound stator',
         'The laminated core carries the three-phase winding that creates the rotating magnetic field.',
+        'Copper-colored bundles curve around both ends of the hollow core.',
       ],
       rotor: [
         'Squirrel-cage rotor',
         'Currents induced in the conductive bars and their end rings produce torque.',
+        'The cylinder fits inside the stator. Its lamination stacks and end rings stand out in the exploded view.',
       ],
       shaft: [
         'Shaft',
         'Transmits torque to the driven machine. The shaft extension shows a keyed connection.',
+        'The long metal shaft has stepped diameters and a keyed extension.',
       ],
       'front-bearing': [
         'Drive-end bearing',
         'Supports the shaft at the drive end. The view shows an example of a rolling bearing.',
+        'Look for the small ring between the rotor and the shield on the shaft-extension side.',
       ],
       'rear-bearing': [
         'Non-drive-end bearing',
         'Supports the opposite end of the shaft. Bearing construction varies by configuration.',
+        'In the exploded view it sits between the rotor and the shield opposite the drive end.',
       ],
       fan: [
         'Internal fan',
         'Moves air through the running motor. Impeller geometry is illustrative.',
+        'Curved blades radiate from a central hub.',
       ],
       'ventilation-hood': [
         'WPII ventilation hood',
         'Routes cooling air through the upper assembly and helps shield the openings from weather.',
+        'The rectangular enclosure above the frame has panels for airflow.',
       ],
       'terminal-box': [
         'Main terminal box',
         'Houses the stator supply terminals. The internal layout is illustrative.',
+        'The larger side compartment exposes its terminals when the cover moves away.',
       ],
       'terminal-lid': [
         'Terminal box cover',
         'Closes the supply terminal compartment.',
+        'This panel moves away from the main terminal box opening in the exploded view.',
       ],
       'auxiliary-box': [
         'Auxiliary terminal box',
         'Houses auxiliary connections, such as sensor connections, depending on the configuration.',
+        'This is the smaller box mounted on the side of the frame.',
       ],
     },
   },

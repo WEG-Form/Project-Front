@@ -1,0 +1,52 @@
+{
+  "id": "six-terminal-block",
+  "name": "Six-stud motor terminal block",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "3d618a347f589403540b653902bf7541a14d33d8cc4a28de9d29c8df8f19bd68",
+  "bytes": 822160,
+  "triangles": 20504,
+  "meshes": 4,
+  "components": [
+    {
+      "id": "insulating-base",
+      "name": "Insulating base",
+      "sourcePath": "0.0",
+      "spread": [-0.256862, -1.261982, 0.336453],
+      "concept": null,
+      "materials": ["molded-insulator"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-studs",
+      "name": "Terminal studs",
+      "sourcePath": "0.1",
+      "spread": [0.361212, 1.4981, -0.473137],
+      "concept": null,
+      "materials": ["terminal-brass", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "bridge-links",
+      "name": "Bridge links",
+      "sourcePath": "0.2",
+      "spread": [0.062209, -0.009442, -0.081485],
+      "concept": null,
+      "materials": ["link-copper"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

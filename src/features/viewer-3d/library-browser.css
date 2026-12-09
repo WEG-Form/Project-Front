@@ -1,0 +1,54 @@
+.library-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+.library-categories {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+.library-categories button {
+  min-height: 2.75rem;
+  padding: 0.4rem clamp(0.5rem, 1.3vw, 1rem);
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--foreground-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.library-categories button:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+.library-categories button[aria-pressed='true'] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 13%, var(--surface));
+}
+.cad-library-actions,
+.cad-toolbar,
+.cad-toolbar label {
+  max-width: 100%;
+}
+.cad-workspace .cad-toolbar select {
+  max-width: min(22rem, 100%);
+}
+@media (max-width: 600px) {
+  .cad-workspace .cad-library-header {
+    align-items: stretch;
+  }
+  .cad-library-header .cad-toolbar,
+  .cad-library-header .cad-toolbar label,
+  .cad-library-header .cad-toolbar select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}

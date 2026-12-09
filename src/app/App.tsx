@@ -201,11 +201,14 @@ function Home() {
   const { t } = usePreferences()
   return (
     <div className="wrap home-page cad-workspace" data-enter>
-      <CadLibrary />
-      <details className="workspace-references" id="motor-references">
-        <summary>{t.motorReferences}</summary>
-        <ProductReference />
-      </details>
+      <CadLibrary
+        motorReferences={
+          <details className="workspace-references" id="motor-references">
+            <summary>{t.motorReferences}</summary>
+            <ProductReference />
+          </details>
+        }
+      />
     </div>
   )
 }

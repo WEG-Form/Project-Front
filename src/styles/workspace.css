@@ -22,7 +22,7 @@ button:active:not(:disabled) {
   flex: 1;
   padding: 0;
   margin: 0;
-  font-size: 0.825rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 .viewer-engineering .viewer-panel-header button {
@@ -138,7 +138,7 @@ button:active:not(:disabled) {
   bottom: 1.25rem;
   left: 50%;
   transform: translateX(-50%);
-  width: max-content;
+  width: 27.5rem;
   max-width: calc(100% - 2rem);
   z-index: 2;
   border: 1px solid var(--border);
@@ -249,7 +249,7 @@ button:active:not(:disabled) {
 }
 .fullscreen-inspection header h3 {
   min-width: 0;
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   font-weight: 650;
   overflow-wrap: anywhere;
 }

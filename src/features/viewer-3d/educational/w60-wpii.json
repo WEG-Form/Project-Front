@@ -2,11 +2,11 @@
   "id": "w60-wpii-educational",
   "name": "W60 WPII 315G/F",
   "classification": "EDUCATIONAL",
-  "revision": "2",
-  "glbSha256": "e1945b4ed86820c1d396247c813e90673dbc5502583ca7a5e6bf8bd8bba9af80",
-  "bytes": 2927064,
-  "triangles": 90096,
-  "meshes": 42,
+  "revision": "3",
+  "glbSha256": "2d973a8199e6d643caa8d76a498a6d8808353f5dccf35b3098e9f1f7293248d3",
+  "bytes": 3539672,
+  "triangles": 95464,
+  "meshes": 50,
   "components": [
     {
       "id": "housing",
@@ -14,7 +14,7 @@
       "sourcePath": "0.0",
       "spread": [0, 0, 0],
       "concept": null,
-      "materials": ["paint", "iron", "steel"],
+      "materials": ["paint", "safetyRed", "iron", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -25,9 +25,9 @@
       "id": "ventilation-hood",
       "name": "ventilation-hood",
       "sourcePath": "0.1",
-      "spread": [0.65232, 1.67914, -0.90685],
+      "spread": [0.65232, 1.68364, -0.91494],
       "concept": null,
-      "materials": ["paint", "iron", "edge", "steel", "recess"],
+      "materials": ["paint", "iron", "sheet", "recess", "meshBlue"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -40,7 +40,7 @@
       "sourcePath": "0.2",
       "spread": [-1.9283, 0, -2.70033],
       "concept": null,
-      "materials": ["paint", "iron", "steel"],
+      "materials": ["paint", "iron", "machinedFace", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -53,7 +53,7 @@
       "sourcePath": "0.3",
       "spread": [1.9283, 0, 2.70033],
       "concept": null,
-      "materials": ["paint", "iron", "steel"],
+      "materials": ["paint", "iron", "machinedFace", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -92,7 +92,7 @@
       "sourcePath": "0.6",
       "spread": [-3.00714, -2.47259, -1.32595],
       "concept": null,
-      "materials": ["steel", "recess", "iron"],
+      "materials": ["polished", "machinedFace", "recess", "iron", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -105,7 +105,7 @@
       "sourcePath": "0.7",
       "spread": [-0.79197, 0, -1.65054],
       "concept": null,
-      "materials": ["steel", "iron"],
+      "materials": ["machinedFace", "iron", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -118,7 +118,7 @@
       "sourcePath": "0.8",
       "spread": [0.79197, 0, 1.65054],
       "concept": null,
-      "materials": ["steel", "iron"],
+      "materials": ["machinedFace", "iron", "steel"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -142,9 +142,17 @@
       "id": "terminal-box",
       "name": "terminal-box",
       "sourcePath": "0.10",
-      "spread": [2.08191, -2.71565, 0.75655],
+      "spread": [2.08191, -2.71565, 0.76355],
       "concept": null,
-      "materials": ["paint", "edge", "recess", "insulation", "copper", "steel"],
+      "materials": [
+        "paint",
+        "sheet",
+        "edge",
+        "recess",
+        "insulation",
+        "copper",
+        "steel"
+      ],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],
@@ -157,7 +165,7 @@
       "sourcePath": "0.11",
       "spread": [3.76698, -2.71565, 1.43253],
       "concept": null,
-      "materials": ["paint", "edge", "steel", "iron"],
+      "materials": ["sheet", "meshBlue", "steel", "iron"],
       "originalTransform": {
         "position": [0, 0, 0],
         "quaternion": [0, 0, 0, 1],

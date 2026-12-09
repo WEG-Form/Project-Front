@@ -1,0 +1,52 @@
+{
+  "id": "mdw-c16-breaker",
+  "name": "WEG MDW-C16",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "1f5988a6d75a309c8e47de79bcfcf9113e01b6558f46ca8f0707bb6c2f4067e5",
+  "bytes": 259784,
+  "triangles": 8064,
+  "meshes": 5,
+  "components": [
+    {
+      "id": "molded-case",
+      "name": "Molded case",
+      "sourcePath": "0.0",
+      "spread": [0, 0, -0.02],
+      "concept": null,
+      "materials": ["case-polymer", "graphite-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "toggle-lever",
+      "name": "Operating lever",
+      "sourcePath": "0.1",
+      "spread": [-1.666457, 0.370683, -2.50231],
+      "concept": null,
+      "materials": ["blue-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-clamps",
+      "name": "Terminal clamps",
+      "sourcePath": "0.2",
+      "spread": [1.732757, 0, 1.258108],
+      "concept": null,
+      "materials": ["terminal-brass", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

@@ -1,0 +1,39 @@
+{
+  "id": "csw-emergency-button",
+  "name": "WEG CSW-BESG-WH",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "f7312c09f1ffd49ad98d2bdeb93821e602435bd19f53788d4c69c61d70ec4eb4",
+  "bytes": 321520,
+  "triangles": 16360,
+  "meshes": 3,
+  "components": [
+    {
+      "id": "mounting-body",
+      "name": "Mounting body",
+      "sourcePath": "0.0",
+      "spread": [-0.210707, -0.595923, 0.275996],
+      "concept": null,
+      "materials": ["graphite-polymer", "yellow-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "mushroom-head",
+      "name": "Mushroom actuator",
+      "sourcePath": "0.1",
+      "spread": [0.200673, 0.602236, -0.262854],
+      "concept": null,
+      "materials": ["red-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

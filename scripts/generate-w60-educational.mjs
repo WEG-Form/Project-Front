@@ -28,16 +28,21 @@ import {
   mergeGeometries,
   mergeVertices,
 } from 'three/addons/utils/BufferGeometryUtils.js'
-import { embedIndustrialMaps } from './industrialTexture.mjs'
+import { embedIndustrialMaps, setFinishUv } from './industrialTexture.mjs'
 import { validateGeneratedManifest } from './industrial-modeling/export.mjs'
 
 // Proportions from the orthographic WPII 315G/F RIGHT drawing. Units are
 // illustrative. Negative X is the drive end and positive Z is its right.
 const finishes = {
-  paint: [0x104d84, 0.32, 0.47],
-  edge: [0x246a9e, 0.32, 0.4],
+  paint: [0x18567e, 0.13, 0.53],
+  sheet: [0x1c5c85, 0.13, 0.36],
+  edge: [0x22638a, 0.15, 0.42],
+  meshBlue: [0x224963, 0.34, 0.52],
+  safetyRed: [0xb73623, 0.12, 0.42],
   recess: [0x101a23, 0.25, 0.76],
   steel: [0xbdc7cd, 0.86, 0.26],
+  polished: [0xadb4ba, 0.94, 0.28],
+  machinedFace: [0xa7aeb3, 0.85, 0.31],
   iron: [0x4c5862, 0.64, 0.49],
   lamination: [0x566470, 0.67, 0.43],
   copper: [0xb16837, 0.69, 0.32],
@@ -71,6 +76,8 @@ function component(id, [horizontal, vertical], draw) {
   group.userData.cadComponentId = id
   const add = (material, geometry, x, y, z) => {
     geometry.translate(x, y, z)
+    if (['paint', 'polished', 'machinedFace', 'lamination'].includes(material))
+      geometry = setFinishUv(geometry, material)
     if (!geometry.index) {
       geometry.setIndex(
         Array.from({ length: geometry.attributes.position.count }, (_, i) => i),
@@ -161,7 +168,40 @@ function radial(count, callback, offset = 0) {
   }
 }
 
-component('housing', [0, 0], ({ add, box, ring, loop }) => {
+function foldedProfile(vertices, depth, bevelSize = 0.008) {
+  return new ExtrudeGeometry(
+    new Shape(vertices.map(([x, y]) => new Vector2(x, y))),
+    { depth, bevelSize, bevelThickness: bevelSize, bevelSegments: 1 },
+  )
+}
+
+function liftingEye(add, x, side) {
+  // Hinged link and pivot boss on the side wall.
+  const z = side * 0.966
+  const loop = new CatmullRomCurve3(
+    [
+      [-0.065, 0.068],
+      [0, 0.089],
+      [0.065, 0.068],
+      [0.068, -0.052],
+      [0.052, -0.106],
+      [0, -0.121],
+      [-0.052, -0.106],
+      [-0.068, -0.052],
+    ].map(([dx, dy]) => new Vector3(x + dx, -0.276 + dy, z)),
+    true,
+  )
+  add('safetyRed', new TubeGeometry(loop, 26, 0.021, 6, true), 0, 0, 0)
+  add(
+    'safetyRed',
+    new CylinderGeometry(0.056, 0.067, 0.09, 12).rotateX(Math.PI / 2),
+    x,
+    -0.202,
+    side * 0.919,
+  )
+}
+
+component('housing', [0, 0], ({ add, box, ring }) => {
   ring('paint', 0.94, 0.79, 2.76, 0)
   for (const end of [-1, 1]) {
     ring('paint', 0.99, 0.77, 0.18, end * 1.38)
@@ -202,37 +242,47 @@ component('housing', [0, 0], ({ add, box, ring, loop }) => {
       bevelSegments: 2,
     })
     add('paint', casting, 0, 0, side * 0.858 - 0.03)
-    const foot = new Shape([
-      new Vector2(-1.4, -0.142),
-      new Vector2(-1.372, -0.17),
-      new Vector2(1.372, -0.17),
-      new Vector2(1.4, -0.142),
-      new Vector2(1.4, 0.142),
-      new Vector2(1.372, 0.17),
-      new Vector2(-1.372, 0.17),
-      new Vector2(-1.4, 0.142),
-    ])
-    for (const x of [-1.15, 1.15]) {
+    for (const end of [-1, 1]) {
+      const foot = new Shape([
+        new Vector2(-0.465, -0.142),
+        new Vector2(-0.438, -0.17),
+        new Vector2(0.438, -0.17),
+        new Vector2(0.465, -0.142),
+        new Vector2(0.465, 0.142),
+        new Vector2(0.438, 0.17),
+        new Vector2(-0.438, 0.17),
+        new Vector2(-0.465, 0.142),
+      ])
       const hole = new Path()
-      hole.absarc(x, -side * 0.043, 0.064, 0, 2 * Math.PI, true)
+      hole.absarc(end * 0.22, -side * 0.043, 0.064, 0, 2 * Math.PI, true)
       foot.holes.push(hole)
+      const base = new ExtrudeGeometry(foot, {
+        depth: 0.11,
+        bevelSize: 0.012,
+        bevelThickness: 0.014,
+        bevelSegments: 2,
+        curveSegments: 12,
+      }).rotateX(-Math.PI / 2)
+      add('paint', base, end * 0.93, -0.92, side * 0.755)
     }
-    const base = new ExtrudeGeometry(foot, {
-      depth: 0.11,
-      bevelSize: 0.012,
-      bevelThickness: 0.014,
-      bevelSegments: 2,
-      curveSegments: 16,
-    }).rotateX(-Math.PI / 2)
-    add('paint', base, 0, -0.92, side * 0.755)
     box('paint', [2.73, 0.12, 0.13], [0, 0.53, side * 0.854], 0.022)
     box('paint', [2.73, 0.13, 0.13], [0, -0.64, side * 0.808], 0.025)
     for (const station of [-1.17, -0.61, 0.61, 1.17]) {
       box('paint', [0.14, 1.34, 0.13], [station, -0.12, side * 0.675], 0.036)
     }
-    for (const x of [-0.52, 0.52]) {
-      loop('paint', 0.077, 0.028, x, -0.31, side * 0.912, false)
+    for (const x of [-1.05, -0.39, 0.39, 1.05]) {
+      const brace = foldedProfile(
+        [
+          [0, 0],
+          [0, 0.27],
+          [0.16, 0.27],
+          [0.032, 0],
+        ],
+        0.046,
+      )
+      add('paint', brace.rotateY((-side * Math.PI) / 2), x, 0.275, side * 0.883)
     }
+    for (const x of [-0.53, 0.64]) liftingEye(add, x, side)
   }
   box('iron', [0.29, 0.127, 0.016], [0.33, -0.51, 0.918], 0.005)
   for (const y of [-0.48, -0.51, -0.54]) {
@@ -240,7 +290,59 @@ component('housing', [0, 0], ({ add, box, ring, loop }) => {
   }
 })
 
-component('ventilation-hood', [0, 3.45], ({ add, box, loop, cylinder }) => {
+function intakeScreen(add, x, z) {
+  // Clip the two families of expanded-metal strands to one rectangular insert.
+  const halfHeight = 0.504
+  const halfWidth = 0.202
+  for (const slope of [-0.76, 0.76]) {
+    for (let n = -12; n <= 12; n++) {
+      const intercept = n * 0.055
+      const edges = [
+        (-halfWidth - intercept) / slope,
+        (halfWidth - intercept) / slope,
+      ]
+      const low = Math.max(-halfHeight, Math.min(...edges))
+      const high = Math.min(halfHeight, Math.max(...edges))
+      if (high <= low) continue
+      const mid = (low + high) / 2
+      const strand = new BoxGeometry(
+        0.009,
+        (high - low) * Math.hypot(1, slope),
+        0.01,
+      )
+      add(
+        'meshBlue',
+        strand.rotateX(Math.atan(slope)),
+        x,
+        1.72 + mid,
+        z + intercept + slope * mid,
+      )
+    }
+  }
+}
+
+function hoodEar(add, x, side) {
+  const ear = new Shape()
+  ear.moveTo(-0.103, -0.16)
+  ear.lineTo(0.087, -0.16)
+  ear.lineTo(0.087, 0.015)
+  ear.quadraticCurveTo(0.076, 0.108, -0.014, 0.104)
+  ear.quadraticCurveTo(-0.109, 0.101, -0.103, 0)
+  ear.closePath()
+  const hole = new Path()
+  hole.absarc(-0.011, 0.024, 0.041, 0, 2 * Math.PI, true)
+  ear.holes.push(hole)
+  const tab = new ExtrudeGeometry(ear, {
+    depth: 0.045,
+    bevelSize: 0.005,
+    bevelThickness: 0.004,
+    bevelSegments: 1,
+    curveSegments: 10,
+  })
+  add('sheet', tab.rotateY(Math.PI / 2), x, 1.56, side * 0.89)
+}
+
+component('ventilation-hood', [0, 3.45], ({ add, box, cylinder }) => {
   // Perimeter rails leave a passage into the frame. The WPII cutaway
   // shows baffles that turn the air below the intake grilles.
   for (const side of [-1, 1]) {
@@ -254,29 +356,44 @@ component('ventilation-hood', [0, 3.45], ({ add, box, loop, cylinder }) => {
       side * 0.64,
     )
   }
-  box('edge', [2.98, 0.057, 1.76], [0.04, 2.33, 0], 0.02)
-  box('paint', [2.84, 0.07, 1.64], [0.04, 2.28, 0], 0.019)
+  box('sheet', [2.98, 0.039, 1.76], [0.04, 2.33, 0], 0.011)
+  box('sheet', [2.84, 0.09, 1.64], [0.04, 2.285, 0], 0.014)
   for (const side of [-1, 1]) {
-    box('paint', [2.84, 1.33, 0.085], [0.04, 1.57, side * 0.793], 0.022)
-    box('paint', [0.085, 0.65, 1.56], [side * 1.38 + 0.04, 1.27, 0], 0.021)
-    for (let i = 0; i < 9; i++) {
-      const louver = new BoxGeometry(0.098, 0.022, 1.28).rotateZ(side * 0.34)
-      add('edge', louver, side * 1.406 + 0.04, 1.64 + i * 0.063, 0)
+    const x = side * 1.38 + 0.04
+    box('sheet', [2.84, 1.33, 0.085], [0.04, 1.57, side * 0.793], 0.013)
+    box('sheet', [0.085, 0.28, 1.56], [x, 1.062, 0], 0.012)
+    // Recessed rain baffles remain visible through the three intake screens.
+    for (let i = 0; i < 8; i++) {
+      const louver = new BoxGeometry(0.135, 0.026, 1.42).rotateZ(side * 0.48)
+      add('recess', louver, x - side * 0.085, 1.247 + i * 0.137, 0)
     }
-    for (const z of [-0.707, 0.707]) {
-      box('paint', [0.096, 0.71, 0.083], [side * 1.385 + 0.04, 1.93, z], 0.009)
-      for (const y of [1.62, 2.245]) {
-        cylinder('steel', [0.021, 0.021], 0.017, side * 1.435 + 0.04, y, z, 8)
+    for (const z of [-0.466, 0, 0.466]) intakeScreen(add, x + side * 0.012, z)
+    for (const z of [-0.741, -0.233, 0.233, 0.741]) {
+      const width = Math.abs(z) > 0.7 ? 0.145 : 0.061
+      box('sheet', [0.067, 1.103, width], [x, 1.72, z], 0.008)
+      for (const y of [1.24, 1.71, 2.195]) {
+        cylinder('meshBlue', [0.016, 0.016], 0.014, x + side * 0.038, y, z, 6)
       }
-      loop('paint', 0.071, 0.03, side * 1.15, 1.5, z * 1.23, false)
     }
-    for (const x of [-1.27, 0, 1.34]) {
-      box('edge', [0.029, 1.16, 0.023], [x, 1.62, side * 0.843], 0.007)
+    for (const y of [1.195, 2.243])
+      box('sheet', [0.07, 0.055, 1.55], [x, y, 0], 0.007)
+    for (const y of [1.18, 1.61]) {
+      const bead = foldedProfile(
+        [
+          [0, -0.047],
+          [-side * 0.031, -0.021],
+          [-side * 0.031, 0.018],
+          [0, 0.046],
+        ],
+        2.63,
+        0.003,
+      )
+      add('sheet', bead.rotateY(Math.PI / 2), -1.275, y, side * 0.834)
     }
+    for (const station of [-1.22, 1.22]) hoodEar(add, station, side)
     for (const x of [-1.24, -0.62, 0, 0.62, 1.24]) {
       box('iron', [0.033, 0.024, 0.017], [x, 0.91, side * 0.865], 0.004)
     }
-    box('recess', [0.028, 0.23, 0.014], [side * 1.12, 1.3, 0.844], 0.004)
   }
 })
 
@@ -284,7 +401,7 @@ for (const [id, end, spread] of [
   ['front-cover', -1, [-4.45, 0]],
   ['rear-cover', 1, [4.45, 0]],
 ]) {
-  component(id, spread, ({ box, cylinder, ring, profile }) => {
+  component(id, spread, ({ add, cylinder, ring, profile }) => {
     ring('paint', 0.955, 0.205, 0.097, end * 1.493)
     const points = [
       [1.544, 0.845],
@@ -301,16 +418,32 @@ for (const [id, end, spread] of [
       end > 0 ? points : points.toReversed().map(([x, r]) => [-x, r]),
     )
     ring('iron', 0.226, 0.136, 0.066, end * 1.718)
-    ring('steel', 0.181, 0.131, 0.03, end * 1.758)
-    radial(12, (c, s, angle) => {
-      box(
-        'paint',
-        [0.12, 0.43, 0.063],
-        [end * 1.62, c * 0.546, s * 0.546],
-        0.019,
-        angle,
+    ring('machinedFace', 0.181, 0.131, 0.03, end * 1.758)
+    ring('paint', 0.435, 0.39, 0.055, end * 1.69)
+    ring('paint', 0.784, 0.751, 0.043, end * 1.593)
+    radial(16, (_c, _s, angle) => {
+      const vane = foldedProfile(
+        [
+          [end * 1.59, 0.397],
+          [end * 1.745, 0.397],
+          [end * 1.675, 0.694],
+          [end * 1.609, 0.756],
+          [end * 1.576, 0.756],
+        ],
+        0.036,
       )
+      add('paint', vane.translate(0, 0, -0.018).rotateX(angle), 0, 0, 0)
     })
+    if (end < 0) {
+      const tube = new CatmullRomCurve3([
+        new Vector3(-1.733, 0.215, 0),
+        new Vector3(-1.749, 0.27, 0),
+        new Vector3(-1.691, 0.53, 0),
+        new Vector3(-1.639, 0.762, 0),
+      ])
+      add('iron', new TubeGeometry(tube, 10, 0.012, 8, false), 0, 0, 0)
+      add('steel', new CylinderGeometry(0.024, 0.027, 0.038, 6), -1.64, 0.77, 0)
+    }
     radial(
       8,
       (c, s) => {
@@ -414,7 +547,7 @@ component('rotor', [3.75, 3.2], ({ box, ring, profile }) => {
 })
 
 component('shaft', [-3.32, -2.62], ({ box, profile, cylinder }) => {
-  profile('steel', [
+  profile('polished', [
     [-2.09, 0.102],
     [-2.06, 0.117],
     [-1.758, 0.117],
@@ -427,7 +560,7 @@ component('shaft', [-3.32, -2.62], ({ box, profile, cylinder }) => {
     [1.7, 0.106],
     [1.78, 0.106],
   ])
-  cylinder('steel', [0.101, 0.101], 0.008, -2.089)
+  cylinder('machinedFace', [0.101, 0.101], 0.008, -2.089)
   cylinder('recess', [0.026, 0.026], 0.002, -2.094)
   box('iron', [0.245, 0.008, 0.05], [-1.94, 0.116, 0], 0.003)
   box('steel', [0.219, 0.025, 0.04], [-1.94, 0.127, 0], 0.005)
@@ -438,8 +571,8 @@ for (const [id, end] of [
   ['rear-bearing', 1],
 ]) {
   component(id, [end * 2.72, 0], ({ add, ring }) => {
-    ring('steel', 0.28, 0.239, 0.155, end * 1.37)
-    ring('steel', 0.173, 0.134, 0.155, end * 1.37)
+    ring('machinedFace', 0.28, 0.239, 0.155, end * 1.37)
+    ring('machinedFace', 0.173, 0.134, 0.155, end * 1.37)
     ring('iron', 0.238, 0.175, 0.018, end * 1.37)
     radial(11, (c, s) => {
       add(
@@ -474,43 +607,59 @@ component('fan', [0, -2.67], ({ ring, add }) => {
   })
 })
 
-component('terminal-box', [2.38, -2.69], ({ box, cylinder }) => {
+component('terminal-box', [2.38, -2.69], ({ box, add }) => {
   box('paint', [0.66, 0.71, 0.247], [-0.71, 0.104, 0.961], 0.058)
-  box('paint', [0.85, 1.37, 0.69], [-0.73, 0.177, 1.465], 0.056)
+  box('sheet', [0.85, 1.37, 0.69], [-0.73, 0.177, 1.465], 0.026)
   box('edge', [0.91, 1.43, 0.047], [-0.73, 0.177, 1.806], 0.014)
   box('recess', [0.75, 1.25, 0.032], [-0.73, 0.177, 1.837], 0.011)
   box('insulation', [0.55, 0.82, 0.031], [-0.73, 0.15, 1.859], 0.028)
   for (const y of [-0.075, 0.375]) {
     for (const x of [-0.91, -0.73, -0.55]) {
       box('copper', [0.085, 0.15, 0.037], [x, y, 1.896], 0.015)
-      cylinder('steel', [0.04, 0.04], 0.055, x, y, 1.912, 8)
+      add(
+        'steel',
+        new CylinderGeometry(0.038, 0.038, 0.026, 6).rotateX(Math.PI / 2),
+        x,
+        y,
+        1.925,
+      )
     }
   }
 })
 
 component('terminal-lid', [4.5, -2.69], ({ add, box }) => {
-  box('paint', [0.965, 1.5, 0.064], [-0.73, 0.177, 1.946], 0.025)
-  box('edge', [0.88, 1.414, 0.031], [-0.73, 0.177, 1.983], 0.014)
+  box('sheet', [0.965, 1.5, 0.064], [-0.73, 0.177, 1.946], 0.018)
+  box('sheet', [0.57, 0.34, 0.021], [-0.73, -0.323, 1.982], 0.009)
+  for (const x of [-0.969, -0.491]) {
+    for (const y of [-0.457, -0.189])
+      add(
+        'meshBlue',
+        new CylinderGeometry(0.014, 0.014, 0.009, 6).rotateX(Math.PI / 2),
+        x,
+        y,
+        1.997,
+      )
+  }
   for (const x of [-1.15, -0.31]) {
-    for (const y of [-0.485, 0.84]) {
+    for (const y of [-0.485, 0.17, 0.84]) {
       add(
         'steel',
         new CylinderGeometry(0.026, 0.026, 0.025, 6).rotateX(Math.PI / 2),
         x,
         y,
-        1.997,
+        1.988,
       )
     }
   }
   for (const x of [-1.04, -0.42]) {
     const path = new CatmullRomCurve3(
       [
-        [x, -0.04, 1.997],
+        [x, -0.04, 1.976],
         [x, -0.025, 2.055],
         [x, 0.012, 2.074],
         [x, 0.17, 2.074],
         [x, 0.2, 2.055],
-        [x, 0.215, 1.997],
+        [x, 0.215, 1.976],
       ].map(([x, y, z]) => new Vector3(x, y, z)),
     )
     add('iron', new TubeGeometry(path, 18, 0.016, 8, false), 0, 0, 0)
@@ -566,12 +715,16 @@ globalThis.FileReader ??= class {
 const exported = Buffer.from(
   await new GLTFExporter().parseAsync(scene, { binary: true, trs: true }),
 )
-const glb = embedIndustrialMaps(exported, { paint: { roughness: 0.79 } })
+const glb = embedIndustrialMaps(exported, {
+  paint: { roughness: 0.96 },
+  polished: { roughness: 0.94 },
+  machinedFace: { roughness: 0.91 },
+})
 const manifest = {
   id: 'w60-wpii-educational',
   name: 'W60 WPII 315G/F',
   classification: 'EDUCATIONAL',
-  revision: '2',
+  revision: '3',
   glbSha256: createHash('sha256').update(glb).digest('hex'),
   bytes: glb.length,
   triangles,
@@ -591,7 +744,10 @@ for (const [suffix, content] of [
 ]) {
   const file = new URL(`w60-wpii.${suffix}`, out)
   if (process.argv.includes('--check'))
-    assert.deepEqual(readFileSync(file), Buffer.from(content))
+    assert.ok(
+      readFileSync(file).equals(Buffer.from(content)),
+      `Stale W60 ${suffix} asset. Regenerate it with this script.`,
+    )
   else writeFileSync(file, content)
 }
 console.log(

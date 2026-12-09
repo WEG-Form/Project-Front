@@ -307,6 +307,16 @@ async function parseModel(
       : cad && !cad.engineering
         ? applyCadFinish(scene, cad, largest, bounds.min)
         : undefined
+    if (
+      educational &&
+      educational.id !== 'w22-educational' &&
+      quality === 'balanced'
+    ) {
+      for (const mesh of meshOwners.keys()) {
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+      }
+    }
     const root = new Group()
     root.add(scene)
     root.scale.setScalar(4 / largest)

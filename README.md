@@ -7,7 +7,9 @@ This repository uses public GitHub hosting. Keep restricted CAD and industrial a
 The Vercel project builds from `main`. The routing configuration serves the
 React pages on direct visits and forwards catalog reads to the existing Render
 service. The demonstration catalog is publicly readable and uses sourced WEG product data.
-The public W22 viewer loads independently.
+The 3D library loads independently of the API. Choose Motors, Individual parts,
+or Products to inspect an educational assembly. The item URL can be shared,
+for example `/?item=w60-wpii-educational` or `/?item=open-ball-bearing`.
 
 To test the existing password gate for a restricted deployment, set
 `VITE_FORM_CATALOG_REQUIRE_PASSWORD=1` in the hosted build and select

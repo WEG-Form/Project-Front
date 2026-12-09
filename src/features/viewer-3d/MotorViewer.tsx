@@ -30,6 +30,12 @@ import type {
 } from './model'
 import { W22Inspection } from './W22Inspection'
 import { W60Inspection } from './W60Inspection'
+import { ItemInspection } from './ItemInspection'
+import {
+  isItemId,
+  libraryItems,
+  libraryLabels,
+} from '../../locales/libraryItems'
 import { ViewerCatalogPanel } from './ViewerCatalogPanel'
 import { ViewerModes, ViewerTools } from './ViewerControls'
 import type { ViewMode } from './ViewerControls'
@@ -107,17 +113,20 @@ export function LoadedViewer({
   const educational = asset.educational
   const w22 = educational?.id === w22ModelId
   const w60 = educational?.id === w60ModelId
+  const itemId = isItemId(educational?.id) ? educational.id : undefined
+  const item = itemId ? libraryItems[locale][itemId] : undefined
   const lesson = (id: string) =>
-    w60 ? w60Part(locale, id) : w22 ? w22Part(locale, id) : undefined
+    w60 ? w60Part(locale, id) : w22 ? w22Part(locale, id) : item?.parts[id]
   const active = status === 'ready'
   const typeGroups = motorTypeMessages[locale].groups
-  const groups = educational
-    ? Object.entries(typeGroups)
-        .filter(([type]) =>
-          asset.components.some(({ id }) => componentType(id) === type),
-        )
-        .map(([id, name]) => ({ id, name, parentId: undefined }))
-    : (asset.cad?.engineering?.groups ?? [])
+  const groups =
+    w22 || w60
+      ? Object.entries(typeGroups)
+          .filter(([type]) =>
+            asset.components.some(({ id }) => componentType(id) === type),
+          )
+          .map(([id, name]) => ({ id, name, parentId: undefined }))
+      : (asset.cad?.engineering?.groups ?? [])
 
   useEffect(() => {
     const update = () =>
@@ -240,7 +249,7 @@ export function LoadedViewer({
       setExplosion(1)
     } else if (mode === 'isolated') isolate()
     else {
-      const target = educational ? 'housing' : selected
+      const target = w22 || w60 ? 'housing' : selected
       if (target) setTransparent((current) => toggle(current, target))
     }
   }
@@ -251,7 +260,7 @@ export function LoadedViewer({
         {asset.components
           .filter(
             ({ cad, id }) =>
-              (educational ? componentType(id) : cad?.groupId) === parent,
+              (w22 || w60 ? componentType(id) : cad?.groupId) === parent,
           )
           .map(({ id, name }) => (
             <li key={id}>
@@ -283,7 +292,12 @@ export function LoadedViewer({
 
   const componentName = (id: string | null) => {
     const component = asset.components.find((entry) => entry.id === id)
-    return (id && lesson(id)?.[0]) || component?.name || inspection.overview
+    return (
+      (id && lesson(id)?.[0]) ||
+      component?.name ||
+      item?.name ||
+      inspection.overview
+    )
   }
 
   function inspectionContent(id: string | null, headingInDrawer = false) {
@@ -304,6 +318,7 @@ export function LoadedViewer({
           />
         )}
         {w60 && <W60Inspection id={educationalPart?.id} />}
+        {itemId && <ItemInspection itemId={itemId} partId={id} />}
         {part && (
           <div className="cad-component-help">
             <h4>{t.cadTechnical}</h4>
@@ -364,7 +379,7 @@ export function LoadedViewer({
       explosion={explosion}
       isolated={isolated !== null}
       transparent={transparent.size > 0}
-      transparentHousing={Boolean(educational)}
+      transparentHousing={w22 || w60}
       setMode={setMode}
       setExplosion={setExplosion}
     />
@@ -490,7 +505,7 @@ export function LoadedViewer({
                   onClick={() => setDrawer(drawer === 'motor' ? null : 'motor')}
                 >
                   <Info size={16} aria-hidden="true" />
-                  {inspection.motorTab}
+                  {item ? libraryLabels[locale].assembly : inspection.motorTab}
                 </button>
                 {selected && (
                   <button
@@ -516,7 +531,7 @@ export function LoadedViewer({
                       <h3 id={drawerTitleId}>
                         {drawer === 'part'
                           ? componentName(selected)
-                          : inspection.overview}
+                          : componentName(null)}
                       </h3>
                       <button
                         type="button"

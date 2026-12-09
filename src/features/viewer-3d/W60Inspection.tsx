@@ -1,5 +1,6 @@
 import { usePreferences } from '../../app/PreferencesProvider'
 import { inspectionMessages } from '../../locales/inspectionMessages'
+import { libraryLabels } from '../../locales/libraryItems'
 import {
   componentType,
   motorTypeMessages,
@@ -15,7 +16,7 @@ export function W60Inspection({ id }: { id?: string }) {
   const category = id ? componentType(id) : undefined
   const facts = part
     ? [
-        [labels.name, part[0]],
+        [libraryLabels[locale].identify, part[2]],
         [labels.category, category && types.groups[category]],
         [labels.description, part[1]],
       ]

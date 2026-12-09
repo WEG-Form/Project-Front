@@ -1,0 +1,65 @@
+{
+  "id": "open-ball-bearing",
+  "name": "Open deep-groove ball bearing",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "4f40c271dcbc13b6ce4f18951528b6c630491c3c516f6a8f82652b28dc3b288b",
+  "bytes": 517212,
+  "triangles": 26000,
+  "meshes": 5,
+  "components": [
+    {
+      "id": "outer-ring",
+      "name": "Outer ring",
+      "sourcePath": "0.0",
+      "spread": [-0.885391, 1.368418, -1.279225],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "inner-ring",
+      "name": "Inner ring",
+      "sourcePath": "0.1",
+      "spread": [0.891411, -1.340106, 1.271339],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rolling-elements",
+      "name": "Rolling elements",
+      "sourcePath": "0.2",
+      "spread": [1.467343, 1.368418, 0.516949],
+      "concept": null,
+      "materials": ["bearing-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "ball-cage",
+      "name": "Ball cage",
+      "sourcePath": "0.3",
+      "spread": [-1.461323, -1.340106, -0.524835],
+      "concept": null,
+      "materials": ["stamped-steel", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

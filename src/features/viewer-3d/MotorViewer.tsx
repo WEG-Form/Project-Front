@@ -16,7 +16,12 @@ import { PanelResizeHandle } from './PanelResizeHandle'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { inspectionMessages } from '../../locales/inspectionMessages'
 import { viewerMessages } from '../../locales/viewerMessages'
-import { w22Part } from '../../locales/w22Messages'
+import { w22ModelId, w22Part } from '../../locales/w22Messages'
+import { w60ModelId, w60Part } from '../../locales/w60Messages'
+import {
+  componentType,
+  motorTypeMessages,
+} from '../../locales/motorTypeMessages'
 import type {
   CameraAction,
   CameraCommand,
@@ -24,6 +29,13 @@ import type {
   NavigationMode,
 } from './model'
 import { W22Inspection } from './W22Inspection'
+import { W60Inspection } from './W60Inspection'
+import { ItemInspection } from './ItemInspection'
+import {
+  isItemId,
+  libraryItems,
+  libraryLabels,
+} from '../../locales/libraryItems'
 import { ViewerCatalogPanel } from './ViewerCatalogPanel'
 import { ViewerModes, ViewerTools } from './ViewerControls'
 import type { ViewMode } from './ViewerControls'
@@ -99,8 +111,22 @@ export function LoadedViewer({
     setPanelOpen(true)
   }, [])
   const educational = asset.educational
+  const w22 = educational?.id === w22ModelId
+  const w60 = educational?.id === w60ModelId
+  const itemId = isItemId(educational?.id) ? educational.id : undefined
+  const item = itemId ? libraryItems[locale][itemId] : undefined
+  const lesson = (id: string) =>
+    w60 ? w60Part(locale, id) : w22 ? w22Part(locale, id) : item?.parts[id]
   const active = status === 'ready'
-  const groups = asset.cad?.engineering?.groups ?? []
+  const typeGroups = motorTypeMessages[locale].groups
+  const groups =
+    w22 || w60
+      ? Object.entries(typeGroups)
+          .filter(([type]) =>
+            asset.components.some(({ id }) => componentType(id) === type),
+          )
+          .map(([id, name]) => ({ id, name, parentId: undefined }))
+      : (asset.cad?.engineering?.groups ?? [])
 
   useEffect(() => {
     const update = () =>
@@ -223,7 +249,7 @@ export function LoadedViewer({
       setExplosion(1)
     } else if (mode === 'isolated') isolate()
     else {
-      const target = educational ? 'housing' : selected
+      const target = w22 || w60 ? 'housing' : selected
       if (target) setTransparent((current) => toggle(current, target))
     }
   }
@@ -232,7 +258,10 @@ export function LoadedViewer({
     return (
       <ul>
         {asset.components
-          .filter(({ cad }) => cad?.groupId === parent)
+          .filter(
+            ({ cad, id }) =>
+              (w22 || w60 ? componentType(id) : cad?.groupId) === parent,
+          )
           .map(({ id, name }) => (
             <li key={id}>
               <button
@@ -240,11 +269,7 @@ export function LoadedViewer({
                 aria-pressed={selected === id}
                 onClick={() => selectPart(id)}
               >
-                <span>
-                  {(educational && w22Part(locale, id)?.[0]) ||
-                    name ||
-                    t.mesh + ' ' + id}
-                </span>
+                <span>{lesson(id)?.[0] || name || t.mesh + ' ' + id}</span>
                 {hidden.has(id) && <small>{labels.hidden}</small>}
                 {isolated && isolated !== id && !hidden.has(id) && (
                   <small>{labels.isolatedHidden}</small>
@@ -268,8 +293,9 @@ export function LoadedViewer({
   const componentName = (id: string | null) => {
     const component = asset.components.find((entry) => entry.id === id)
     return (
-      (id && educational && w22Part(locale, id)?.[0]) ||
+      (id && lesson(id)?.[0]) ||
       component?.name ||
+      item?.name ||
       inspection.overview
     )
   }
@@ -285,12 +311,14 @@ export function LoadedViewer({
         {!headingInDrawer && (
           <h4 className="inspection-title">{inspectionTitle}</h4>
         )}
-        {educational && (
+        {w22 && (
           <W22Inspection
             id={educationalPart?.id}
             concept={educationalPart?.concept}
           />
         )}
+        {w60 && <W60Inspection id={educationalPart?.id} />}
+        {itemId && <ItemInspection itemId={itemId} partId={id} />}
         {part && (
           <div className="cad-component-help">
             <h4>{t.cadTechnical}</h4>
@@ -351,7 +379,7 @@ export function LoadedViewer({
       explosion={explosion}
       isolated={isolated !== null}
       transparent={transparent.size > 0}
-      transparentHousing={Boolean(educational)}
+      transparentHousing={w22 || w60}
       setMode={setMode}
       setExplosion={setExplosion}
     />
@@ -367,6 +395,7 @@ export function LoadedViewer({
         } as CSSProperties
       }
       data-asset-classification={educational?.classification}
+      data-asset-id={educational?.id}
       data-asset-revision={educational?.revision}
       data-panel={panelOpen ? 'open' : 'closed'}
       data-info-panel={infoOpen ? 'open' : 'closed'}
@@ -476,7 +505,7 @@ export function LoadedViewer({
                   onClick={() => setDrawer(drawer === 'motor' ? null : 'motor')}
                 >
                   <Info size={16} aria-hidden="true" />
-                  {inspection.motorTab}
+                  {item ? libraryLabels[locale].assembly : inspection.motorTab}
                 </button>
                 {selected && (
                   <button
@@ -502,7 +531,7 @@ export function LoadedViewer({
                       <h3 id={drawerTitleId}>
                         {drawer === 'part'
                           ? componentName(selected)
-                          : inspection.overview}
+                          : componentName(null)}
                       </h3>
                       <button
                         type="button"

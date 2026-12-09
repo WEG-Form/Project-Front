@@ -60,9 +60,10 @@ test('switches between the W22 and an imported GLB in the same overview viewer',
   })
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
   await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
-  const selector = page.getByLabel('Modelo CAD')
+  const selector = page.getByRole('combobox', { name: 'Configuração' })
   await expect(selector.locator('option')).toHaveText([
-    /^W22\b/,
+    /IC411.*W22/,
+    /IC01.*W60/,
     'selection.glb',
   ])
   await selector.selectOption('w22-educational')
@@ -126,7 +127,7 @@ test('shows the WEG logo and favicon and keeps W22 references and GLB import on 
   expect(iconResponse.ok()).toBe(true)
   expect(iconResponse.headers()['content-type']).toContain('image/png')
   await expect(
-    page.getByRole('heading', { name: 'Motores em 3D' }),
+    page.getByRole('heading', { name: 'Biblioteca 3D' }),
   ).toBeVisible()
   await expect(page.getByText('Código do produto 12218852')).toBeHidden()
   await expect(page.getByText('Próximas funcionalidades')).toHaveCount(0)

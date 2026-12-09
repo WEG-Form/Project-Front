@@ -379,9 +379,11 @@ export default function MotorScene({
   const level = capabilities.explodedView ? explosion : 0
   const effectiveHidden = capabilities.visibility ? hidden : emptyComponents
   const effectiveIsolation = capabilities.isolation ? isolated : null
+  const assemblyShadows =
+    Boolean(props.asset.educational) && quality === 'balanced'
   return (
     <Canvas
-      shadows={compactW22 && quality === 'balanced'}
+      shadows={assemblyShadows}
       camera={{ position, ...cameraFrustum }}
       dpr={[1, quality === 'performance' ? 1.2 : 1.5]}
       frameloop="demand"
@@ -401,8 +403,7 @@ export default function MotorScene({
             dark={theme === 'dark'}
             compact={compactW22}
             shadows={
-              compactW22 &&
-              quality === 'balanced' &&
+              assemblyShadows &&
               !props.selected &&
               !transparent.size &&
               !effectiveIsolation &&

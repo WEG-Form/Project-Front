@@ -56,7 +56,11 @@ test('opens and operates the educational W22 independently of the official CAD c
   await expect(slider).toHaveValue('0')
   await expect(mode).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('.viewer-stage')).toHaveCount(1)
-  await expect(page.getByLabel('Modelo CAD')).toHaveCount(0)
+  await expect(
+    page
+      .getByRole('combobox', { name: 'Configuração' })
+      .locator('option[value=":local-file"]'),
+  ).toHaveCount(0)
 })
 
 test('always opens the studio W22, including with legacy URLs', async ({

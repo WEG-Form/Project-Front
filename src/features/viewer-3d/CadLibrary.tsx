@@ -1,11 +1,14 @@
 import { Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { usePreferences } from '../../app/PreferencesProvider'
-import { w22Messages, w22ModelId } from '../../locales/w22Messages'
+import { motorTypeMessages } from '../../locales/motorTypeMessages'
+import { w22ModelId } from '../../locales/w22Messages'
+import { w60ModelId } from '../../locales/w60Messages'
 import { LoadedViewer } from './MotorViewer'
 import type { LocalModel } from './model'
 
 const localSelection = ':local-file'
+type Selection = typeof w22ModelId | typeof w60ModelId | typeof localSelection
 
 async function readBounded(response: Response, limit: number) {
   if (!response.ok || !response.body)
@@ -31,10 +34,9 @@ async function readBounded(response: Response, limit: number) {
 
 export function CadLibrary() {
   const { locale, t } = usePreferences()
-  const title = w22Messages[locale].title
-  const [selection, setSelection] = useState(w22ModelId)
-  const [w22, setW22] = useState<LocalModel>()
-  const [failed, setFailed] = useState(false)
+  const types = motorTypeMessages[locale]
+  const [selection, setSelection] = useState<Selection>(w22ModelId)
+  const [educational, setEducational] = useState<LocalModel | null>()
   const [asset, setAsset] = useState<LocalModel | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const currentRequest = useRef(0)
@@ -67,6 +69,7 @@ export function CadLibrary() {
         return
       }
       setAsset(next)
+      setEducational(undefined)
       setSelection(localSelection)
       setStatus('idle')
     } catch {
@@ -75,16 +78,22 @@ export function CadLibrary() {
   }
 
   useEffect(() => {
+    if (selection === localSelection) return
     const controller = new AbortController()
     let release: (() => void) | undefined
     void (async () => {
       try {
-        const [{ openEducationalModel, disposeModel }, { educationalW22 }] =
+        const [{ openEducationalModel, disposeModel }, { entry, url }] =
           await Promise.all([
             import('./localModel'),
-            import('./educational/w22Asset'),
+            selection === w60ModelId
+              ? import('./educational/w60Asset').then(({ educationalW60 }) =>
+                  educationalW60(),
+                )
+              : import('./educational/w22Asset').then(({ educationalW22 }) =>
+                  educationalW22(),
+                ),
           ])
-        const { entry, url } = educationalW22()
         const response = await fetch(url, {
           credentials: 'omit',
           redirect: 'error',
@@ -102,19 +111,19 @@ export function CadLibrary() {
           return
         }
         release = () => disposeModel(model.root)
-        setW22(model)
+        setEducational(model)
       } catch {
-        if (!controller.signal.aborted) setFailed(true)
+        if (!controller.signal.aborted) setEducational(null)
       }
     })()
     return () => {
       controller.abort()
       release?.()
     }
-  }, [])
+  }, [selection])
 
   const showLocal = selection === localSelection && asset !== null
-  const model = showLocal ? asset : w22
+  const model = showLocal ? asset : educational
 
   return (
     <section
@@ -126,25 +135,29 @@ export function CadLibrary() {
       <header className="cad-library-header">
         <h1 id="cad-heading">{t.cadHomeTitle}</h1>
         <div className="cad-library-actions">
-          {asset ? (
-            <div className="cad-toolbar">
-              <label>
-                {t.cadSelectModel}
-                <select
-                  value={selection}
-                  onChange={(event) => {
-                    setSelection(event.target.value)
-                    if (status === 'error') setStatus('idle')
-                  }}
-                >
-                  <option value={w22ModelId}>{title}</option>
+          <div className="cad-toolbar">
+            <label>
+              {types.configuration}
+              <select
+                aria-label={types.configuration}
+                value={selection}
+                onChange={(event) => {
+                  currentRequest.current += 1
+                  setEducational(undefined)
+                  setSelection(event.target.value as Selection)
+                  setStatus('idle')
+                }}
+              >
+                <optgroup label={types.induction}>
+                  <option value={w22ModelId}>{types.w22}</option>
+                  <option value={w60ModelId}>{types.w60}</option>
+                </optgroup>
+                {asset && (
                   <option value={localSelection}>{asset.fileName}</option>
-                </select>
-              </label>
-            </div>
-          ) : (
-            <span className="cad-current-model">{title}</span>
-          )}
+                )}
+              </select>
+            </label>
+          </div>
           <label className="file-control button cad-import">
             <Upload size={17} aria-hidden="true" />
             {t.chooseFile}
@@ -172,12 +185,14 @@ export function CadLibrary() {
           {t.fileError}
         </p>
       )}
-      {!showLocal && failed && (
+      {!showLocal && educational === null && (
         <p className="asset-error" role="alert">
           {t.cadAssetError}
         </p>
       )}
-      {!showLocal && !failed && !w22 && <p role="status">{t.loading}</p>}
+      {!showLocal && educational === undefined && (
+        <p role="status">{t.loading}</p>
+      )}
       {model && <LoadedViewer key={model.root.uuid} asset={model} />}
     </section>
   )

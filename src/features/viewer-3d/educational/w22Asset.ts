@@ -7,7 +7,13 @@ function coordinates(values: number[]): Coordinates {
   return [values[0]!, values[1]!, values[2]!]
 }
 
-function entry(source: typeof studio): EducationalEntry {
+export function educationalEntry(
+  source: Omit<typeof studio, 'components'> & {
+    components: (Omit<(typeof studio.components)[number], 'concept'> & {
+      concept: string | null
+    })[]
+  },
+): EducationalEntry {
   return {
     ...source,
     classification: 'EDUCATIONAL',
@@ -31,7 +37,7 @@ function entry(source: typeof studio): EducationalEntry {
 
 export function educationalW22() {
   return {
-    entry: entry(studio),
+    entry: educationalEntry(studio),
     url: new URL('./w22-studio.glb', import.meta.url).href,
   }
 }

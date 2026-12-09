@@ -16,7 +16,12 @@ import { PanelResizeHandle } from './PanelResizeHandle'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { inspectionMessages } from '../../locales/inspectionMessages'
 import { viewerMessages } from '../../locales/viewerMessages'
-import { w22Part } from '../../locales/w22Messages'
+import { w22ModelId, w22Part } from '../../locales/w22Messages'
+import { w60ModelId, w60Part } from '../../locales/w60Messages'
+import {
+  componentType,
+  motorTypeMessages,
+} from '../../locales/motorTypeMessages'
 import type {
   CameraAction,
   CameraCommand,
@@ -24,6 +29,7 @@ import type {
   NavigationMode,
 } from './model'
 import { W22Inspection } from './W22Inspection'
+import { W60Inspection } from './W60Inspection'
 import { ViewerCatalogPanel } from './ViewerCatalogPanel'
 import { ViewerModes, ViewerTools } from './ViewerControls'
 import type { ViewMode } from './ViewerControls'
@@ -99,8 +105,19 @@ export function LoadedViewer({
     setPanelOpen(true)
   }, [])
   const educational = asset.educational
+  const w22 = educational?.id === w22ModelId
+  const w60 = educational?.id === w60ModelId
+  const lesson = (id: string) =>
+    w60 ? w60Part(locale, id) : w22 ? w22Part(locale, id) : undefined
   const active = status === 'ready'
-  const groups = asset.cad?.engineering?.groups ?? []
+  const typeGroups = motorTypeMessages[locale].groups
+  const groups = educational
+    ? Object.entries(typeGroups)
+        .filter(([type]) =>
+          asset.components.some(({ id }) => componentType(id) === type),
+        )
+        .map(([id, name]) => ({ id, name, parentId: undefined }))
+    : (asset.cad?.engineering?.groups ?? [])
 
   useEffect(() => {
     const update = () =>
@@ -232,7 +249,10 @@ export function LoadedViewer({
     return (
       <ul>
         {asset.components
-          .filter(({ cad }) => cad?.groupId === parent)
+          .filter(
+            ({ cad, id }) =>
+              (educational ? componentType(id) : cad?.groupId) === parent,
+          )
           .map(({ id, name }) => (
             <li key={id}>
               <button
@@ -240,11 +260,7 @@ export function LoadedViewer({
                 aria-pressed={selected === id}
                 onClick={() => selectPart(id)}
               >
-                <span>
-                  {(educational && w22Part(locale, id)?.[0]) ||
-                    name ||
-                    t.mesh + ' ' + id}
-                </span>
+                <span>{lesson(id)?.[0] || name || t.mesh + ' ' + id}</span>
                 {hidden.has(id) && <small>{labels.hidden}</small>}
                 {isolated && isolated !== id && !hidden.has(id) && (
                   <small>{labels.isolatedHidden}</small>
@@ -267,11 +283,7 @@ export function LoadedViewer({
 
   const componentName = (id: string | null) => {
     const component = asset.components.find((entry) => entry.id === id)
-    return (
-      (id && educational && w22Part(locale, id)?.[0]) ||
-      component?.name ||
-      inspection.overview
-    )
+    return (id && lesson(id)?.[0]) || component?.name || inspection.overview
   }
 
   function inspectionContent(id: string | null, headingInDrawer = false) {
@@ -285,12 +297,13 @@ export function LoadedViewer({
         {!headingInDrawer && (
           <h4 className="inspection-title">{inspectionTitle}</h4>
         )}
-        {educational && (
+        {w22 && (
           <W22Inspection
             id={educationalPart?.id}
             concept={educationalPart?.concept}
           />
         )}
+        {w60 && <W60Inspection id={educationalPart?.id} />}
         {part && (
           <div className="cad-component-help">
             <h4>{t.cadTechnical}</h4>
@@ -367,6 +380,7 @@ export function LoadedViewer({
         } as CSSProperties
       }
       data-asset-classification={educational?.classification}
+      data-asset-id={educational?.id}
       data-asset-revision={educational?.revision}
       data-panel={panelOpen ? 'open' : 'closed'}
       data-info-panel={infoOpen ? 'open' : 'closed'}

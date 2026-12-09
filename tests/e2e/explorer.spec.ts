@@ -60,9 +60,10 @@ test('switches between the W22 and an imported GLB in the same overview viewer',
   })
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
   await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
-  const selector = page.getByLabel('Modelo CAD')
+  const selector = page.getByRole('combobox', { name: 'Configuração' })
   await expect(selector.locator('option')).toHaveText([
-    /^W22\b/,
+    /IC411.*W22/,
+    /IC01.*W60/,
     'selection.glb',
   ])
   await selector.selectOption('w22-educational')

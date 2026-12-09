@@ -1,0 +1,182 @@
+{
+  "id": "w60-wpii-educational",
+  "name": "W60 WPII 315G/F",
+  "classification": "EDUCATIONAL",
+  "revision": "2",
+  "glbSha256": "e1945b4ed86820c1d396247c813e90673dbc5502583ca7a5e6bf8bd8bba9af80",
+  "bytes": 2927064,
+  "triangles": 90096,
+  "meshes": 42,
+  "components": [
+    {
+      "id": "housing",
+      "name": "housing",
+      "sourcePath": "0.0",
+      "spread": [0, 0, 0],
+      "concept": null,
+      "materials": ["paint", "iron", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "ventilation-hood",
+      "name": "ventilation-hood",
+      "sourcePath": "0.1",
+      "spread": [0.65232, 1.67914, -0.90685],
+      "concept": null,
+      "materials": ["paint", "iron", "edge", "steel", "recess"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-cover",
+      "name": "front-cover",
+      "sourcePath": "0.2",
+      "spread": [-1.9283, 0, -2.70033],
+      "concept": null,
+      "materials": ["paint", "iron", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rear-cover",
+      "name": "rear-cover",
+      "sourcePath": "0.3",
+      "spread": [1.9283, 0, 2.70033],
+      "concept": null,
+      "materials": ["paint", "iron", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "stator",
+      "name": "stator",
+      "sourcePath": "0.4",
+      "spread": [-2.45773, 3.01996, -3.20771],
+      "concept": null,
+      "materials": ["lamination", "iron", "varnish", "insulation"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rotor",
+      "name": "rotor",
+      "sourcePath": "0.5",
+      "spread": [3.62281, 3.01996, 1.43443],
+      "concept": null,
+      "materials": ["lamination", "iron", "copper"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "shaft",
+      "sourcePath": "0.6",
+      "spread": [-3.00714, -2.47259, -1.32595],
+      "concept": null,
+      "materials": ["steel", "recess", "iron"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-bearing",
+      "name": "front-bearing",
+      "sourcePath": "0.7",
+      "spread": [-0.79197, 0, -1.65054],
+      "concept": null,
+      "materials": ["steel", "iron"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rear-bearing",
+      "name": "rear-bearing",
+      "sourcePath": "0.8",
+      "spread": [0.79197, 0, 1.65054],
+      "concept": null,
+      "materials": ["steel", "iron"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "fan",
+      "name": "fan",
+      "sourcePath": "0.9",
+      "spread": [0.5982, -2.51978, 0.70182],
+      "concept": null,
+      "materials": ["iron"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "terminal-box",
+      "sourcePath": "0.10",
+      "spread": [2.08191, -2.71565, 0.75655],
+      "concept": null,
+      "materials": ["paint", "edge", "recess", "insulation", "copper", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-lid",
+      "name": "terminal-lid",
+      "sourcePath": "0.11",
+      "spread": [3.76698, -2.71565, 1.43253],
+      "concept": null,
+      "materials": ["paint", "edge", "steel", "iron"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "auxiliary-box",
+      "name": "auxiliary-box",
+      "sourcePath": "0.12",
+      "spread": [-6.17528, -2.95865, -1.89277],
+      "concept": null,
+      "materials": ["paint", "edge", "steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test'
 
+test('loads both educational assets behind same-origin preview authentication', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: 'preview_test', value: 'present', url: baseURL!, httpOnly: true },
+  ])
+  await page.route('**/assets/*.glb', async (route) => {
+    const cookies = await route.request().headerValue('cookie')
+    if (!cookies?.split('; ').includes('preview_test=present'))
+      return route.fulfill({ status: 401 })
+    await route.continue()
+  })
+  await page.goto('/')
+  for (const id of ['w22-educational', 'w60-wpii-educational']) {
+    await page.locator('.cad-library-header select').selectOption(id)
+    await expect(
+      page.locator(
+        `[data-asset-id="${id}"] [data-model-status="ready"] canvas`,
+      ),
+    ).toBeVisible()
+  }
+})
+
 test('opens the W60 by cooling type and uses the shared component groups', async ({
   page,
 }) => {

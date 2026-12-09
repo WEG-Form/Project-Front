@@ -95,7 +95,7 @@ export function CadLibrary() {
                 ),
           ])
         const response = await fetch(url, {
-          credentials: 'omit',
+          credentials: 'same-origin',
           redirect: 'error',
           signal: AbortSignal.any([
             controller.signal,

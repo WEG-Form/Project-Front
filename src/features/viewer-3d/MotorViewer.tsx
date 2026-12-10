@@ -33,7 +33,8 @@ import { W60Inspection } from './W60Inspection'
 import { ItemInspection } from './ItemInspection'
 import {
   isItemId,
-  libraryItems,
+  itemIds,
+  libraryItem,
   libraryLabels,
 } from '../../locales/libraryItems'
 import { ViewerCatalogPanel } from './ViewerCatalogPanel'
@@ -72,16 +73,22 @@ class ViewerBoundary extends Component<
 export function LoadedViewer({
   asset,
   provenance,
+  initialPart = null,
+  frozen = false,
+  onSettled,
 }: {
   asset: LocalModel
   provenance?: ReactNode
+  initialPart?: string | null
+  frozen?: boolean
+  onSettled?: () => void
 }) {
   const { locale, resolvedTheme, t } = usePreferences()
   const labels = viewerMessages[locale]
   const inspection = inspectionMessages[locale]
   const controls = controlMessages[locale]
   const { capabilities } = asset
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState(initialPart)
   const [explosion, setExplosion] = useState(0)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   const [transparent, setTransparent] = useState<ReadonlySet<string>>(new Set())
@@ -114,19 +121,22 @@ export function LoadedViewer({
   const w22 = educational?.id === w22ModelId
   const w60 = educational?.id === w60ModelId
   const itemId = isItemId(educational?.id) ? educational.id : undefined
-  const item = itemId ? libraryItems[locale][itemId] : undefined
+  const isMotor = w22 || w60 || itemIds.motors.some((id) => id === itemId)
+  const item = itemId ? libraryItem(locale, itemId) : undefined
   const lesson = (id: string) =>
     w60 ? w60Part(locale, id) : w22 ? w22Part(locale, id) : item?.parts[id]
   const active = status === 'ready'
+  useEffect(() => {
+    if (status !== 'loading') onSettled?.()
+  }, [onSettled, status])
   const typeGroups = motorTypeMessages[locale].groups
-  const groups =
-    w22 || w60
-      ? Object.entries(typeGroups)
-          .filter(([type]) =>
-            asset.components.some(({ id }) => componentType(id) === type),
-          )
-          .map(([id, name]) => ({ id, name, parentId: undefined }))
-      : (asset.cad?.engineering?.groups ?? [])
+  const groups = isMotor
+    ? Object.entries(typeGroups)
+        .filter(([type]) =>
+          asset.components.some(({ id }) => componentType(id) === type),
+        )
+        .map(([id, name]) => ({ id, name, parentId: undefined }))
+    : (asset.cad?.engineering?.groups ?? [])
 
   useEffect(() => {
     const update = () =>
@@ -249,7 +259,7 @@ export function LoadedViewer({
       setExplosion(1)
     } else if (mode === 'isolated') isolate()
     else {
-      const target = w22 || w60 ? 'housing' : selected
+      const target = isMotor ? 'housing' : selected
       if (target) setTransparent((current) => toggle(current, target))
     }
   }
@@ -260,7 +270,7 @@ export function LoadedViewer({
         {asset.components
           .filter(
             ({ cad, id }) =>
-              (w22 || w60 ? componentType(id) : cad?.groupId) === parent,
+              (isMotor ? componentType(id) : cad?.groupId) === parent,
           )
           .map(({ id, name }) => (
             <li key={id}>
@@ -379,7 +389,7 @@ export function LoadedViewer({
       explosion={explosion}
       isolated={isolated !== null}
       transparent={transparent.size > 0}
-      transparentHousing={w22 || w60}
+      transparentHousing={isMotor}
       setMode={setMode}
       setExplosion={setExplosion}
     />
@@ -467,6 +477,7 @@ export function LoadedViewer({
               <ViewerBoundary onFailure={onFailure}>
                 <Suspense fallback={null}>
                   <MotorScene
+                    frozen={frozen}
                     asset={asset}
                     selected={selected}
                     theme={resolvedTheme}
@@ -505,7 +516,9 @@ export function LoadedViewer({
                   onClick={() => setDrawer(drawer === 'motor' ? null : 'motor')}
                 >
                   <Info size={16} aria-hidden="true" />
-                  {item ? libraryLabels[locale].assembly : inspection.motorTab}
+                  {item && !isMotor
+                    ? libraryLabels[locale].assembly
+                    : inspection.motorTab}
                 </button>
                 {selected && (
                   <button

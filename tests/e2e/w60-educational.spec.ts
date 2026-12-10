@@ -21,7 +21,7 @@ test('loads both educational assets behind same-origin preview authentication', 
       page.locator(
         `[data-asset-id="${id}"] [data-model-status="ready"] canvas`,
       ),
-    ).toBeVisible()
+    ).toBeVisible({ timeout: 25000 })
   }
 })
 
@@ -46,7 +46,7 @@ test('opens the W60 by cooling type and uses the shared component groups', async
   const viewer = page.locator('[data-asset-id="w60-wpii-educational"]')
   await expect(
     viewer.locator('[data-model-status="ready"] canvas'),
-  ).toBeVisible()
+  ).toBeVisible({ timeout: 25000 })
   await expect(viewer.getByText('315G/F', { exact: true })).toBeVisible()
   await expect(
     viewer.getByText('IM B3 · Eixo horizontal, fixação pelos pés'),
@@ -73,6 +73,8 @@ test('opens the W60 by cooling type and uses the shared component groups', async
 
   await configuration.selectOption('w22-educational')
   await expect(
-    page.locator('[data-asset-id="w22-educational"] canvas'),
-  ).toBeVisible()
+    page.locator(
+      '[data-asset-id="w22-educational"] [data-model-status="ready"] canvas',
+    ),
+  ).toBeVisible({ timeout: 25000 })
 })

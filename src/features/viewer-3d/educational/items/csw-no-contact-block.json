@@ -1,0 +1,52 @@
+{
+  "id": "csw-no-contact-block",
+  "name": "WEG BC10F-CSW",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "beed622d9316a91e09e90bcab76e1d9e34a6e3e732f50fd6d037182dba26b681",
+  "bytes": 162644,
+  "triangles": 4768,
+  "meshes": 5,
+  "components": [
+    {
+      "id": "contact-housing",
+      "name": "Contact block housing",
+      "sourcePath": "0.0",
+      "spread": [-0.262882, -1.236295, 0.400338],
+      "concept": null,
+      "materials": ["module-polymer", "collar-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "green-plunger",
+      "name": "Green actuator",
+      "sourcePath": "0.1",
+      "spread": [-0.874999, 0.632303, -1.249018],
+      "concept": null,
+      "materials": ["plunger-green"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "contact-terminals",
+      "name": "Screw terminals",
+      "sourcePath": "0.2",
+      "spread": [1.098061, 0.566242, 0.627671],
+      "concept": null,
+      "materials": ["terminal-brass", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

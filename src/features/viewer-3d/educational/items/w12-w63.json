@@ -1,0 +1,115 @@
+{
+  "id": "w12-w63",
+  "name": "WEG W12 W63 B3T",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "39a45f1b131291ef6445b7905ce988e7e56f3d563d6638bfe96547be10014322",
+  "bytes": 2162936,
+  "triangles": 76048,
+  "meshes": 19,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Aluminum frame and mounting feet",
+      "sourcePath": "0.0",
+      "spread": [-0.022, 0.126, 0],
+      "concept": null,
+      "materials": ["cast-aluminum", "satin-aluminum", "cooling-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-cover",
+      "name": "Drive-end shield",
+      "sourcePath": "0.1",
+      "spread": [-1.24647, -0.35862, -1.580994],
+      "concept": null,
+      "materials": ["cast-aluminum", "satin-aluminum", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "stator",
+      "name": "Wound stator",
+      "sourcePath": "0.2",
+      "spread": [-1.859942, 1.906347, -2.260388],
+      "concept": null,
+      "materials": [
+        "magnetic-steel",
+        "sheet-edge",
+        "enamel-wire",
+        "slot-liner"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rotor",
+      "name": "Cage rotor and keyed shaft",
+      "sourcePath": "0.3",
+      "spread": [2.961411, 1.915785, 1.226172],
+      "concept": null,
+      "materials": [
+        "ground-steel",
+        "stamped-steel",
+        "magnetic-steel",
+        "sheet-edge",
+        "cast-aluminum"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "fan",
+      "name": "External cooling fan",
+      "sourcePath": "0.4",
+      "spread": [-3.467099, -2.010193, -0.953465],
+      "concept": null,
+      "materials": ["cooling-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "fan-cover",
+      "name": "Ventilated fan guard",
+      "sourcePath": "0.5",
+      "spread": [0.988462, -0.386932, 1.697626],
+      "concept": null,
+      "materials": ["cooling-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "Top terminal box",
+      "sourcePath": "0.6",
+      "spread": [-0.249413, -2.90316, 0.564745],
+      "concept": null,
+      "materials": ["cooling-polymer", "punched-edge"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

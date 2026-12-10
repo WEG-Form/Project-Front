@@ -1,5 +1,17 @@
 const en = {
   search: 'Search',
+  catalogValues: {
+    'mounting-method': { 'foot-mounted': 'Foot-mounted' },
+    flange: { 'no-flange': 'No flange', 'Sem flange': 'No flange' },
+    'terminal-box-position': {
+      left: 'Left',
+      esquerda: 'Left',
+      right: 'Right',
+      direita: 'Right',
+      top: 'Top',
+      'without-terminal-box': 'No terminal box',
+    },
+  },
   catalog: 'Catalog',
   scopeShort: 'Scope',
   products: 'Products',
@@ -81,6 +93,18 @@ const en = {
 
 const pt: typeof en = {
   search: 'Pesquisar',
+  catalogValues: {
+    'mounting-method': { 'foot-mounted': 'Com pés' },
+    flange: { 'no-flange': 'Sem flange', 'Sem flange': 'Sem flange' },
+    'terminal-box-position': {
+      left: 'Esquerda',
+      esquerda: 'Esquerda',
+      right: 'Direita',
+      direita: 'Direita',
+      top: 'Superior',
+      'without-terminal-box': 'Sem caixa de ligação',
+    },
+  },
   catalog: 'Catálogo',
   scopeShort: 'Escopo',
   products: 'Produtos',

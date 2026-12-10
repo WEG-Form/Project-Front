@@ -1,0 +1,26 @@
+{
+  "id": "w22-fan-cover",
+  "name": "WEG W22 FCO-E63",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "354cd3c0e0b110d9250d3c33c7eeae086ac63244b9a2099322fad68906bd0420",
+  "bytes": 539448,
+  "triangles": 13040,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "vented-cover",
+      "name": "Vented fan cover",
+      "sourcePath": "0.0",
+      "spread": [0, 0, 0.0655],
+      "concept": null,
+      "materials": ["blue-enamel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

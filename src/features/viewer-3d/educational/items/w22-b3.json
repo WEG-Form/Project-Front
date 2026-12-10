@@ -1,0 +1,78 @@
+{
+  "id": "w22-b3",
+  "name": "W22 B3D",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "d5d029828c69582890dbf843e904b4ef97056e21b40e9e4e8d016e11aa5aa295",
+  "bytes": 641368,
+  "triangles": 19996,
+  "meshes": 6,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Frame",
+      "sourcePath": "0.0",
+      "spread": [0, 0.05805, 0],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "drive-end",
+      "name": "Drive-end shield",
+      "sourcePath": "0.1",
+      "spread": [-1.424883, -0.519055, -1.736558],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "sourcePath": "0.2",
+      "spread": [-0.21548, 1.557165, -2.011429],
+      "concept": null,
+      "materials": ["ground-steel", "bearing-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "cooling",
+      "name": "Fan cover",
+      "sourcePath": "0.3",
+      "spread": [1.045158, -0.519055, 1.965016],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "Terminal box",
+      "sourcePath": "0.4",
+      "spread": [-0.016456, 1.79152, -1.566475],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

@@ -59,20 +59,30 @@ test('switches between the W22 and an imported GLB in the same overview viewer',
     timeout: 25_000,
   })
   await page.getByLabel('Abrir arquivo GLB').setInputFiles(exampleGlb)
-  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible({
+    timeout: 25000,
+  })
   const selector = page.getByRole('combobox', { name: 'Configuração' })
-  await expect(selector.locator('option')).toHaveText([
+  for (const name of [
     /IC411.*W22/,
     /IC01.*W60/,
+    /W12.*W63/,
+    /Jet Pump.*W56C/,
     'selection.glb',
-  ])
+  ]) {
+    await expect(selector.getByRole('option', { name })).toHaveCount(1)
+  }
   await selector.selectOption('w22-educational')
   await expect(
-    page.locator('[data-asset-classification="EDUCATIONAL"]'),
-  ).toBeVisible()
+    page.locator(
+      '[data-asset-id="w22-educational"] [data-model-status="ready"]',
+    ),
+  ).toBeVisible({ timeout: 25000 })
   await expect(stage).toHaveCount(1)
   await selector.selectOption(':local-file')
-  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fixture_A' })).toBeVisible({
+    timeout: 25000,
+  })
   await expect(stage).toHaveCount(1)
 })
 

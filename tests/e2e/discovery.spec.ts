@@ -93,8 +93,8 @@ test('filters the catalog and keeps revision data separate from visual family re
   await expect(page).toHaveURL(/\/catalog\/12218852/)
   await expect(page.getByText('3 cv', { exact: true })).toBeVisible()
   await expect(
-    page.getByText('Ainda não há peças confirmadas para esta configuração.'),
-  ).toBeVisible()
+    page.getByRole('heading', { name: 'Componentes confirmados', exact: true }),
+  ).toHaveCount(0)
   await expect(
     page.getByRole('heading', { name: 'Referências da família' }),
   ).toBeVisible()

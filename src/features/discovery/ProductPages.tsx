@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
+import { CatalogModelPreview } from './CatalogModelLink'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
@@ -6,6 +7,7 @@ import { safeSourceUrl, useCatalog } from './api'
 import type { CatalogRow, EvidenceRow, SourceRow } from './api'
 import { productMessages } from './productMessages'
 import {
+  CatalogResult,
   ClaimTable,
   DiscoveryPage,
   Evidence,
@@ -218,7 +220,10 @@ export function ProductCatalog() {
             }
           />
         </label>
-        <button className="button button-primary" type="submit">
+        <button
+          className="button discovery-outline discovery-control-action"
+          type="submit"
+        >
           <Search size={17} aria-hidden="true" />
           {t.search}
         </button>
@@ -297,27 +302,22 @@ export function ProductCatalog() {
         <QueryState query={products} empty={t.noProducts}>
           <ul className="discovery-list">
             {rows.map((product) => (
-              <li className="discovery-row" key={product.recordId}>
-                <Link
-                  className="discovery-result-link"
-                  to={detailsUrl(
-                    product.code,
-                    selectedConfiguration?.code,
-                    selectedConfiguration?.revision,
-                  )}
-                >
-                  <span className="search-result-summary">
-                    <strong>{product.name}</strong>
-                    <span className="discovery-meta">
-                      {product.code} ·{' '}
-                      {selectedName(families.data?.items, product.family)}
-                      {selectedConfiguration &&
-                        ' · ' + selectedConfiguration.name}
-                    </span>
-                  </span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              </li>
+              <CatalogResult
+                key={product.recordId}
+                name={product.name}
+                to={detailsUrl(
+                  product.code,
+                  selectedConfiguration?.code,
+                  selectedConfiguration?.revision,
+                )}
+                summary={[
+                  product.code,
+                  selectedName(families.data?.items, product.family),
+                  selectedConfiguration?.name,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
             ))}
           </ul>
         </QueryState>
@@ -430,6 +430,12 @@ function FamilyReferences({
     groups.data?.items.find((item) => item.code === frameGroup) ??
     groups.data?.items[0]
   const documents = useCatalog('documents', { family, size: optionSize })
+  const components = useCatalog('components', {
+    family,
+    kind: 'CONCEPT',
+    size: optionSize,
+    sort: 'name',
+  })
   const general =
     documents.data?.items.filter((item) => !item.configuration) ?? []
   const references = useCatalog(
@@ -437,6 +443,7 @@ function FamilyReferences({
     { group: group?.code, size: optionSize },
     Boolean(group),
   )
+  if (!general.length && !components.data?.items.length && !group) return null
   return (
     <section className="discovery-section">
       <div className="discovery-section-heading">
@@ -454,47 +461,59 @@ function FamilyReferences({
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <QueryState query={documents} empty={t.noFamilyDocuments}>
-        {general.length ? (
-          <DocumentRows items={general} sources={sources} />
-        ) : (
-          <p className="discovery-state">{t.noFamilyDocuments}</p>
-        )}
-      </QueryState>
-      <div className="discovery-section product-visual">
-        <h3>{t.visual}</h3>
-        <QueryState query={groups} empty={t.noReferences}>
-          <div className="discovery-filters">
-            <label className="discovery-field">
-              {t.frameGroup}
-              <select
-                value={group?.code ?? ''}
-                onChange={(event) => setSelectedGroup(event.target.value)}
-              >
-                {groups.data?.items.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.name}
-                  </option>
+      {general.length > 0 && <DocumentRows items={general} sources={sources} />}
+      {Boolean(components.data?.items.length) && (
+        <div className="discovery-section">
+          <h3>{t.familyComponents}</h3>
+          <p className="discovery-meta">{t.familyComponentsScope}</p>
+          <ul className="discovery-list product-callout-list">
+            {components.data?.items.map((part) => (
+              <CatalogResult
+                key={part.recordId}
+                name={part.name}
+                summary={part.description ?? ''}
+                to={partsUrl(part.code)}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+      {group && (
+        <div className="discovery-section product-visual">
+          <h3>{t.visual}</h3>
+          <QueryState query={groups} empty={t.noReferences}>
+            <div className="discovery-filters">
+              <label className="discovery-field">
+                {t.frameGroup}
+                <select
+                  value={group?.code ?? ''}
+                  onChange={(event) => setSelectedGroup(event.target.value)}
+                >
+                  {groups.data?.items.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <QueryState query={references} empty={t.noReferences}>
+              <ul className="discovery-list">
+                {references.data?.items.map((item) => (
+                  <li className="discovery-row" key={item.recordId}>
+                    <strong>{item.name}</strong>
+                    <div>
+                      <Validation status={item.validationStatus} />
+                    </div>
+                    <Evidence entry={item} sources={sources} />
+                    <CalloutList representation={item.code} />
+                  </li>
                 ))}
-              </select>
-            </label>
-          </div>
-          <QueryState query={references} empty={t.noReferences}>
-            <ul className="discovery-list">
-              {references.data?.items.map((item) => (
-                <li className="discovery-row" key={item.recordId}>
-                  <strong>{item.name}</strong>
-                  <div>
-                    <Validation status={item.validationStatus} />
-                  </div>
-                  <Evidence entry={item} sources={sources} />
-                  <CalloutList representation={item.code} />
-                </li>
-              ))}
-            </ul>
+              </ul>
+            </QueryState>
           </QueryState>
-        </QueryState>
-      </div>
+        </div>
+      )}
     </section>
   )
 }
@@ -510,7 +529,11 @@ function ConfigurationDetails({
 }) {
   const t = useProductText()
   const scope = { configuration, revision }
-  const claims = useCatalog('characteristics', { ...scope, size: optionSize })
+  const claims = useCatalog('characteristics', {
+    ...scope,
+    status: 'VERIFIED',
+    size: optionSize,
+  })
   const assembly = useCatalog('assembly-instances', {
     ...scope,
     status: 'VERIFIED',
@@ -518,69 +541,127 @@ function ConfigurationDetails({
   })
   const models = useCatalog('models-3d', { ...scope, size: optionSize })
   const documents = useCatalog('documents', { ...scope, size: optionSize })
+  const fields = claims.data?.items ?? []
+  const technical = fields.filter((claim) => claim.kind === 'TECHNICAL')
+  const dimensions = fields.filter((claim) => claim.kind === 'DIMENSIONAL')
+  const first = fields[0]
+  const sharedEvidence =
+    first?.source &&
+    fields.every(
+      (claim) =>
+        claim.source === first.source &&
+        claim.sourceUrl === first.sourceUrl &&
+        claim.documentCode === first.documentCode &&
+        claim.documentRevision === first.documentRevision &&
+        claim.page === first.page &&
+        claim.locator === first.locator,
+    )
+      ? first
+      : undefined
+  const hasDocumentation =
+    technical.length > 0 ||
+    dimensions.length > 0 ||
+    claims.loading ||
+    claims.error
   return (
     <>
-      <section className="discovery-section">
-        <h2>{t.technical}</h2>
-        <QueryState query={claims} empty={t.noCharacteristics}>
-          <ClaimTable claims={claims.data?.items ?? []} sources={sources} />
-        </QueryState>
-      </section>
-      <section className="discovery-section">
-        <h2>{t.documents}</h2>
-        <QueryState query={documents} empty={t.noDocuments}>
-          <DocumentRows items={documents.data?.items ?? []} sources={sources} />
-        </QueryState>
-      </section>
-      <section className="discovery-section">
-        <h2>{t.assembly}</h2>
-        <QueryState query={assembly} empty={t.noAssembly}>
-          <ul className="discovery-list">
-            {assembly.data?.items.map((item) => (
-              <li className="discovery-row" key={item.recordId}>
-                <Link
-                  className="discovery-link"
-                  to={partsUrl(item.component, scope)}
-                >
-                  {item.name}
-                </Link>
-                <p className="discovery-meta">
-                  {item.assembly} · {item.assemblyRevision}
-                  {item.quantity != null &&
-                    ' · ' + t.quantity + ' ' + item.quantity}
-                </p>
-                <Evidence entry={item} sources={sources} />
-              </li>
-            ))}
-          </ul>
-        </QueryState>
-      </section>
-      <section className="discovery-section">
-        <h2>{t.models}</h2>
-        <QueryState query={models} empty={t.noModels}>
-          <ul className="discovery-list">
-            {models.data?.items.map((item) => (
-              <li className="discovery-row" key={item.recordId}>
-                <strong>{item.name}</strong>
-                <p className="discovery-meta">
-                  {item.format} ·{' '}
-                  {Object.hasOwn(t.modelStructure, item.structure)
-                    ? t.modelStructure[
-                        item.structure as keyof typeof t.modelStructure
-                      ]
-                    : t.modelStructure.UNKNOWN}
-                </p>
-                <Evidence entry={item} sources={sources} />
-              </li>
-            ))}
-          </ul>
-        </QueryState>
-        {Boolean(models.data?.items.length) && (
-          <Link className="discovery-link" to="/#cad-library">
-            {t.openCadLibrary}
-          </Link>
-        )}
-      </section>
+      {hasDocumentation && (
+        <section
+          className="discovery-section configuration-documentation"
+          aria-labelledby="configuration-documentation"
+        >
+          <h2 id="configuration-documentation">{t.documentation}</h2>
+          <QueryState query={claims}>
+            {technical.length > 0 && (
+              <div className="configuration-fields">
+                <h3>{t.technical}</h3>
+                <ClaimTable
+                  claims={technical}
+                  sources={sources}
+                  showRowEvidence={!sharedEvidence}
+                />
+              </div>
+            )}
+            {dimensions.length > 0 && (
+              <div className="configuration-fields">
+                <h3>{t.documentedDimensions}</h3>
+                <ClaimTable
+                  claims={dimensions}
+                  sources={sources}
+                  showRowEvidence={!sharedEvidence}
+                />
+              </div>
+            )}
+          </QueryState>
+          {sharedEvidence && (
+            <p className="configuration-evidence">
+              <Evidence entry={sharedEvidence} sources={sources} />
+            </p>
+          )}
+          {Boolean(documents.data?.items.length) && (
+            <details className="discovery-term configuration-sources">
+              <summary>{t.documentationSources}</summary>
+              <DocumentRows
+                items={documents.data?.items ?? []}
+                sources={sources}
+              />
+            </details>
+          )}
+        </section>
+      )}
+      {Boolean(assembly.data?.items.length) && (
+        <section className="discovery-section">
+          <h2>{t.assembly}</h2>
+          <QueryState query={assembly}>
+            <ul className="discovery-list">
+              {assembly.data?.items.map((item) => (
+                <li className="discovery-row" key={item.recordId}>
+                  <Link
+                    className="discovery-link"
+                    to={partsUrl(item.component, scope)}
+                  >
+                    {item.name}
+                  </Link>
+                  <p className="discovery-meta">
+                    {item.assembly} · {item.assemblyRevision}
+                    {item.quantity != null &&
+                      ' · ' + t.quantity + ' ' + item.quantity}
+                  </p>
+                  <Evidence entry={item} sources={sources} />
+                </li>
+              ))}
+            </ul>
+          </QueryState>
+        </section>
+      )}
+      {Boolean(models.data?.items.length) && (
+        <section className="discovery-section">
+          <h2>{t.models}</h2>
+          <QueryState query={models}>
+            <ul className="discovery-list">
+              {models.data?.items.map((item) => (
+                <li className="discovery-row" key={item.recordId}>
+                  <strong>{item.name}</strong>
+                  <p className="discovery-meta">
+                    {item.format} ·{' '}
+                    {Object.hasOwn(t.modelStructure, item.structure)
+                      ? t.modelStructure[
+                          item.structure as keyof typeof t.modelStructure
+                        ]
+                      : t.modelStructure.UNKNOWN}
+                  </p>
+                  <Evidence entry={item} sources={sources} />
+                </li>
+              ))}
+            </ul>
+          </QueryState>
+          {Boolean(models.data?.items.length) && (
+            <Link className="discovery-link" to="/#cad-library">
+              {t.openCadLibrary}
+            </Link>
+          )}
+        </section>
+      )}
     </>
   )
 }
@@ -663,27 +744,33 @@ export function ProductDetails() {
                   <dt>{t.family}</dt>
                   <dd>{familyTitle}</dd>
                 </div>
-                <div>
-                  <dt>{t.frame}</dt>
-                  <dd>{selected.frame ?? t.unavailable}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <InlineGlossary
-                      code="mounting-arrangement"
-                      label={t.mounting}
-                    />
-                  </dt>
-                  <dd>{selected.mounting ?? t.unavailable}</dd>
-                </div>
+                {selected.frame && (
+                  <div>
+                    <dt>{t.frame}</dt>
+                    <dd>{selected.frame}</dd>
+                  </div>
+                )}
+                {selected.mounting && (
+                  <div>
+                    <dt>
+                      <InlineGlossary
+                        code="mounting-arrangement"
+                        label={t.mounting}
+                      />
+                    </dt>
+                    <dd>{selected.mounting}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>{t.revision}</dt>
                   <dd>{selected.revision}</dd>
                 </div>
-                <div>
-                  <dt>{t.manufacturerRevision}</dt>
-                  <dd>{selected.manufacturerRevision ?? t.unavailable}</dd>
-                </div>
+                {selected.manufacturerRevision && (
+                  <div>
+                    <dt>{t.manufacturerRevision}</dt>
+                    <dd>{selected.manufacturerRevision}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>{t.status}</dt>
                   <dd>
@@ -701,6 +788,9 @@ export function ProductDetails() {
             revision={selected.revision}
             sources={sources.data?.items}
           />
+        )}
+        {product && (
+          <CatalogModelPreview key={product.code} code={product.code} />
         )}
         {product && (
           <FamilyReferences

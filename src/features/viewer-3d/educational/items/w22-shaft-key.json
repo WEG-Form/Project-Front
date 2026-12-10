@@ -1,0 +1,26 @@
+{
+  "id": "w22-shaft-key",
+  "name": "Parallel key",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "1b5db434ac736c1aab1e79e200cc45410588a5be3d4b8fcb0994bc05ff851c09",
+  "bytes": 6680,
+  "triangles": 300,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "w22-shaft-key",
+      "name": "Parallel key",
+      "sourcePath": "0.0",
+      "spread": [0, 0, 0],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

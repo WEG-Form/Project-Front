@@ -1,0 +1,26 @@
+{
+  "id": "w22-grease-fitting",
+  "name": "Grease fitting",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "b1f660e1aa0031af4585e4d60f6a8b335144df26c33cc41dbb98d534961f5e84",
+  "bytes": 33004,
+  "triangles": 1056,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "w22-grease-fitting",
+      "name": "Grease fitting",
+      "sourcePath": "0.0",
+      "spread": [0, -0.01095, 0],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

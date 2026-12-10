@@ -1,0 +1,26 @@
+{
+  "id": "w22-drain",
+  "name": "Drain plug",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "761f9ed07cdf64fa4273d4d1a709a1b0a708a126594fbc933886ed132c0b16dd",
+  "bytes": 29596,
+  "triangles": 1080,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "w22-drain",
+      "name": "Drain plug",
+      "sourcePath": "0.0",
+      "spread": [0, 0.03225, 0],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

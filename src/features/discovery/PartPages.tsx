@@ -5,6 +5,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { controlMessages } from '../../locales/controlMessages'
+import { CatalogModelPreview } from './CatalogModelLink'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
@@ -17,6 +18,7 @@ import type {
 } from './api'
 import { partMessages } from './partMessages'
 import {
+  CatalogResult,
   ClaimTable,
   DiscoveryPage,
   Evidence,
@@ -53,26 +55,19 @@ function PartRows({
   return (
     <ul className="discovery-list">
       {parts.map((part) => (
-        <li className="discovery-row" key={part.recordId}>
-          <div>
-            <Link
-              className="discovery-link"
-              to={'/parts/' + encodeURIComponent(part.code)}
-            >
-              {part.name} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <p className="discovery-meta">
-              {[
-                part.kind === 'CONCEPT' ? t.concept : t.identifiedPart,
-                categories?.find((item) => item.code === part.category)?.name,
-                part.partNumber,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-            {why && <p className="discovery-meta">{why}</p>}
-          </div>
-        </li>
+        <CatalogResult
+          key={part.recordId}
+          name={part.name}
+          to={'/parts/' + encodeURIComponent(part.code)}
+          summary={[
+            part.kind === 'CONCEPT' ? t.concept : t.identifiedPart,
+            categories?.find((item) => item.code === part.category)?.name,
+            part.partNumber,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          note={why}
+        />
       ))}
     </ul>
   )
@@ -212,7 +207,10 @@ export function PartsExplorer() {
               placeholder={t.example}
             />
           </label>
-          <button className="button button-primary" type="submit">
+          <button
+            className="button discovery-outline discovery-control-action"
+            type="submit"
+          >
             <Search size={17} aria-hidden="true" />
             {t.search}
           </button>
@@ -374,7 +372,7 @@ export function GuidedIdentification() {
             {step === 2 && (
               <button
                 type="button"
-                className="button discovery-outline"
+                className="button discovery-outline discovery-control-action"
                 onClick={() => setStep(1)}
               >
                 {t.previous}
@@ -382,7 +380,7 @@ export function GuidedIdentification() {
             )}
             <button
               type="button"
-              className="button button-primary"
+              className="button discovery-outline discovery-control-action"
               onClick={() => {
                 setPage(0)
                 setStep(step + 1)
@@ -424,14 +422,14 @@ export function GuidedIdentification() {
           <div className="discovery-actions">
             <button
               type="button"
-              className="button discovery-outline"
+              className="button discovery-outline discovery-control-action"
               onClick={() => setStep(2)}
             >
               {t.previous}
             </button>
             <button
               type="button"
-              className="button discovery-outline"
+              className="button discovery-outline discovery-control-action"
               onClick={() => {
                 setSystem('')
                 setRegion('')
@@ -567,10 +565,12 @@ function PartRecord({ part }: { part: ComponentRow }) {
   })
   const claims = useCatalog('characteristics', {
     component: part.code,
+    status: 'VERIFIED',
     size: 100,
   })
   const revisions = useCatalog('part-revisions', {
     component: part.code,
+    status: 'VERIFIED',
     size: 100,
   })
   const instances = useCatalog('assembly-instances', {
@@ -582,11 +582,15 @@ function PartRecord({ part }: { part: ComponentRow }) {
     component: part.code,
     size: 100,
   })
+  const verifiedCallouts =
+    callouts.data?.items.filter(
+      (item) => item.validationStatus === 'VERIFIED',
+    ) ?? []
   const regions = useCatalog('regions', { size: 100 })
   const groups = useCatalog(
     'frame-groups',
     { size: 100 },
-    Boolean(callouts.data?.items.length),
+    verifiedCallouts.length > 0,
   )
   const sources = useCatalog('sources', { size: 100 })
   const publicSources = sources.data?.items
@@ -620,14 +624,12 @@ function PartRecord({ part }: { part: ComponentRow }) {
           <dt>{t.code}</dt>
           <dd>{part.code}</dd>
         </div>
-        <div>
-          <dt>{t.functionLabel}</dt>
-          <dd>
-            <QueryState query={categories}>
-              {categories.data?.items[0]?.name}
-            </QueryState>
-          </dd>
-        </div>
+        {categories.data?.items[0] && (
+          <div>
+            <dt>{t.functionLabel}</dt>
+            <dd>{categories.data.items[0].name}</dd>
+          </div>
+        )}
         {part.family && (
           <div>
             <dt>{t.family}</dt>
@@ -654,129 +656,134 @@ function PartRecord({ part }: { part: ComponentRow }) {
             </dd>
           </div>
         )}
-        <div>
-          <dt>{t.evidence}</dt>
-          <dd>
-            <Evidence entry={part} sources={publicSources} />
-            <Validation status={part.validationStatus} />
-          </dd>
-        </div>
+        {(part.source || part.sourceUrl || part.documentCode) && (
+          <div>
+            <dt>{t.evidence}</dt>
+            <dd>
+              <Evidence entry={part} sources={publicSources} />
+              <Validation status={part.validationStatus} />
+            </dd>
+          </div>
+        )}
       </dl>
-      {(aliases.loading || aliases.error) && (
-        <QueryState query={aliases}>{null}</QueryState>
-      )}
-      <section className="discovery-section">
-        <h2>{t.technical}</h2>
-        <QueryState query={claims}>
+      {technical.length > 0 && (
+        <section className="discovery-section">
+          <h2>{t.technical}</h2>
           <ClaimTable claims={technical} sources={publicSources} />
-        </QueryState>
-        <h3>{t.dimensions}</h3>
-        {!claims.loading &&
-          !claims.error &&
-          (dimensions.length > 0 ? (
-            <ClaimTable claims={dimensions} sources={publicSources} />
-          ) : (
-            <p className="discovery-meta">{t.noDimensions}</p>
-          ))}
-      </section>
-      <section className="discovery-section">
-        <h2>{t.revisions}</h2>
-        <QueryState query={revisions} empty={t.noRevisions}>
-          <ul className="discovery-list">
-            {revisions.data?.items.map((row) => (
-              <li className="discovery-row" key={row.recordId}>
-                <div>
-                  <strong>{row.partRevision}</strong>{' '}
-                  <p className="discovery-meta">
-                    {row.material
-                      ? t.material + ' · ' + row.material
-                      : t.noMaterial}
-                  </p>
-                  <Evidence entry={row} sources={publicSources} />
-                </div>
-                <Validation status={row.validationStatus} />
-              </li>
-            ))}
-          </ul>
-        </QueryState>
-      </section>
-      <section className="discovery-section">
-        <h2>{t.assembly}</h2>
-        <QueryState query={instances} empty={t.noAssembly}>
-          <ul className="discovery-list">
-            {instances.data?.items.map((row) => {
-              const configuration = configurations.data?.items.find(
-                (item) =>
-                  item.code === row.configuration &&
-                  item.revision === row.revision,
-              )
-              const target = configuration
-                ? '/catalog/' +
-                  encodeURIComponent(configuration.product) +
-                  '?' +
-                  new URLSearchParams({
-                    configuration: row.configuration,
-                    revision: row.revision,
-                  })
-                : null
-              return (
+        </section>
+      )}
+      {dimensions.length > 0 && (
+        <section className="discovery-section">
+          <h2>{t.dimensions}</h2>
+          <ClaimTable claims={dimensions} sources={publicSources} />
+        </section>
+      )}
+      {Boolean(revisions.data?.items.length) && (
+        <section className="discovery-section">
+          <h2>{t.revisions}</h2>
+          <QueryState query={revisions} empty={t.noRevisions}>
+            <ul className="discovery-list">
+              {revisions.data?.items.map((row) => (
                 <li className="discovery-row" key={row.recordId}>
                   <div>
-                    {target ? (
-                      <Link className="discovery-link" to={target}>
-                        {configuration?.name}
-                      </Link>
-                    ) : (
-                      <strong>{row.name}</strong>
+                    <strong>{row.partRevision}</strong>{' '}
+                    {row.material && (
+                      <p className="discovery-meta">
+                        {t.material + ' · ' + row.material}
+                      </p>
                     )}
+                    <Evidence entry={row} sources={publicSources} />
+                  </div>
+                  <Validation status={row.validationStatus} />
+                </li>
+              ))}
+            </ul>
+          </QueryState>
+        </section>
+      )}
+      {Boolean(instances.data?.items.length) && (
+        <section className="discovery-section">
+          <h2>{t.assembly}</h2>
+          <QueryState query={instances} empty={t.noAssembly}>
+            <ul className="discovery-list">
+              {instances.data?.items.map((row) => {
+                const configuration = configurations.data?.items.find(
+                  (item) =>
+                    item.code === row.configuration &&
+                    item.revision === row.revision,
+                )
+                const target = configuration
+                  ? '/catalog/' +
+                    encodeURIComponent(configuration.product) +
+                    '?' +
+                    new URLSearchParams({
+                      configuration: row.configuration,
+                      revision: row.revision,
+                    })
+                  : null
+                return (
+                  <li className="discovery-row" key={row.recordId}>
+                    <div>
+                      {target ? (
+                        <Link className="discovery-link" to={target}>
+                          {configuration?.name}
+                        </Link>
+                      ) : (
+                        <strong>{row.name}</strong>
+                      )}
+                      <p className="discovery-meta">
+                        {[
+                          row.assembly,
+                          row.assemblyRevision,
+                          regions.data?.items.find(
+                            (item) => item.code === row.region,
+                          )?.name ?? t.noRegion,
+                        ].join(' · ')}
+                      </p>
+                      <Evidence entry={row} sources={publicSources} />
+                    </div>
+                    <Validation status={row.validationStatus} />
+                  </li>
+                )
+              })}
+            </ul>
+          </QueryState>
+        </section>
+      )}
+      {verifiedCallouts.length > 0 && (
+        <section className="discovery-section">
+          <h2>{t.references}</h2>
+          <QueryState query={callouts} empty={t.noReferences}>
+            <p className="discovery-meta">{t.referenceScope}</p>
+            <ul className="discovery-list">
+              {verifiedCallouts.map((row) => (
+                <li className="discovery-row" key={row.recordId}>
+                  <div>
+                    <strong>{row.name}</strong>
                     <p className="discovery-meta">
-                      {[
-                        row.assembly,
-                        row.assemblyRevision,
-                        regions.data?.items.find(
-                          (item) => item.code === row.region,
-                        )?.name ?? t.noRegion,
-                      ].join(' · ')}
+                      {
+                        groups.data?.items.find(
+                          (group) => group.code === row.frameGroup,
+                        )?.name
+                      }
                     </p>
                     <Evidence entry={row} sources={publicSources} />
                   </div>
                   <Validation status={row.validationStatus} />
                 </li>
-              )
-            })}
-          </ul>
-        </QueryState>
-      </section>
-      <section className="discovery-section">
-        <h2>{t.references}</h2>
-        <QueryState query={callouts} empty={t.noReferences}>
-          <p className="discovery-meta">{t.referenceScope}</p>
-          <ul className="discovery-list">
-            {callouts.data?.items.map((row) => (
-              <li className="discovery-row" key={row.recordId}>
-                <div>
-                  <strong>{row.name}</strong>
-                  <p className="discovery-meta">
-                    {
-                      groups.data?.items.find(
-                        (group) => group.code === row.frameGroup,
-                      )?.name
-                    }
-                  </p>
-                  <Evidence entry={row} sources={publicSources} />
-                </div>
-                <Validation status={row.validationStatus} />
-              </li>
-            ))}
-          </ul>
-        </QueryState>
-      </section>
-      <Compatibility
-        part={part}
-        sources={publicSources}
-        configurations={configurations}
-        revisions={revisions}
-      />
+              ))}
+            </ul>
+          </QueryState>
+        </section>
+      )}
+      {part.kind === 'PART' && Boolean(revisions.data?.items.length) && (
+        <Compatibility
+          part={part}
+          sources={publicSources}
+          configurations={configurations}
+          revisions={revisions}
+        />
+      )}
     </>
   )
 }
@@ -798,6 +805,7 @@ export function PartDetails() {
       ) : (
         <QueryState query={part} empty={t.missing}>
           {item && <PartRecord key={item.code} part={item} />}
+          {item && <CatalogModelPreview key={item.code} code={item.code} />}
         </QueryState>
       )}
     </DiscoveryPage>

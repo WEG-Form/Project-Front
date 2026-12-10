@@ -1,0 +1,78 @@
+{
+  "id": "w23-sync-b3",
+  "name": "W23 Sync+ B3T",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "b344828fa1c44b48b3a50a4027f3afd92b93728bdcd66415ed6588f5f5ff00e3",
+  "bytes": 641752,
+  "triangles": 19996,
+  "meshes": 6,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Frame",
+      "sourcePath": "0.0",
+      "spread": [0, 0.05805, 0],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "drive-end",
+      "name": "Drive-end shield",
+      "sourcePath": "0.1",
+      "spread": [-1.249883, -0.519055, -1.736558],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "sourcePath": "0.2",
+      "spread": [-0.04048, 1.557165, -2.011429],
+      "concept": null,
+      "materials": ["ground-steel", "bearing-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "cooling",
+      "name": "Fan cover",
+      "sourcePath": "0.3",
+      "spread": [0.870158, -0.519055, 1.965016],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "Terminal box",
+      "sourcePath": "0.4",
+      "spread": [-0.016456, 1.18622, -0.880275],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

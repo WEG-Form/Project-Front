@@ -1,0 +1,91 @@
+{
+  "id": "w60-ic611",
+  "name": "W60 IC611",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "0530ec5e4fc77ba0adeaa67f28075dbb3629f74dfa544d2f44f27ccceb8f6133",
+  "bytes": 601552,
+  "triangles": 15076,
+  "meshes": 8,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Frame",
+      "sourcePath": "0.0",
+      "spread": [0, 0.1326, 0],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "drive-end",
+      "name": "Drive-end shield",
+      "sourcePath": "0.1",
+      "spread": [-0.924883, -0.519055, -1.736558],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "sourcePath": "0.2",
+      "spread": [0.28452, 1.557165, -2.011429],
+      "concept": null,
+      "materials": ["ground-steel", "bearing-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "cooling",
+      "name": "Fan cover",
+      "sourcePath": "0.3",
+      "spread": [0.545158, -0.519055, 1.965016],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "Terminal box",
+      "sourcePath": "0.4",
+      "spread": [-0.016456, 1.71742, -1.747925],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "heat-exchanger",
+      "name": "Air-to-air heat exchanger",
+      "sourcePath": "0.5",
+      "spread": [0.992547, 3.11275, -1.135303],
+      "concept": null,
+      "materials": ["cast-blue", "graphite-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

@@ -29,7 +29,9 @@ const pt = {
   technical: 'Características técnicas',
   noCharacteristics:
     'Ainda não há características registradas para esta revisão.',
-  documents: 'Documentos da configuração',
+  documentation: 'Documentação da configuração',
+  documentedDimensions: 'Dimensões documentadas',
+  documentationSources: 'Fontes da ficha técnica',
   noDocuments: 'Nenhum documento específico está disponível no catálogo.',
   assembly: 'Componentes confirmados',
   noAssembly: 'Ainda não há peças confirmadas para esta configuração.',
@@ -47,6 +49,9 @@ const pt = {
   frameGroup: 'Grupo de carcaça',
   models: 'Modelos 3D da configuração',
   noModels: 'Nenhum modelo 3D desta configuração foi associado ao catálogo.',
+  familyComponents: 'Componentes documentados pela WEG',
+  familyComponentsScope:
+    'Referências da família. A presença e a forma de cada componente dependem da variante.',
   openCadLibrary: 'Consultar o visualizador 3D',
   status: 'Estado da revisão',
   modelStructure: {
@@ -88,7 +93,9 @@ const en: typeof pt = {
   technical: 'Technical characteristics',
   noCharacteristics:
     'There are no recorded characteristics for this revision yet.',
-  documents: 'Configuration documents',
+  documentation: 'Configuration documentation',
+  documentedDimensions: 'Documented dimensions',
+  documentationSources: 'Technical sheet sources',
   noDocuments:
     'No configuration-specific documents are available in the catalog.',
   assembly: 'Confirmed components',
@@ -107,6 +114,9 @@ const en: typeof pt = {
   frameGroup: 'Frame group',
   models: 'Configuration 3D models',
   noModels: 'No 3D model has been linked to this configuration.',
+  familyComponents: 'Components documented by WEG',
+  familyComponentsScope:
+    'Family references. The presence and shape of components depend on the variant.',
   openCadLibrary: 'Visit the 3D viewer',
   status: 'Revision status',
   modelStructure: {

@@ -72,8 +72,11 @@ test('opens standalone parts and products and inspects their individual geometry
   }
   await page.goBack()
   await expect(
-    page.locator('[data-asset-id="mdw-c16-breaker"] canvas'),
-  ).toBeVisible()
+    page.locator(
+      '[data-asset-id="mdw-c16-breaker"] [data-model-status="ready"] canvas',
+    ),
+  ).toBeVisible({ timeout: 25000 })
+  await expect(page.locator('.cad-swap-progress')).toHaveCount(0)
 })
 
 test('opens a shared item directly in English on mobile', async ({ page }) => {

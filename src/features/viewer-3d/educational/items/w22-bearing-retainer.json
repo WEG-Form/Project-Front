@@ -1,0 +1,26 @@
+{
+  "id": "w22-bearing-retainer",
+  "name": "Bearing retainer",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "7fab61eb807155679a8dee9d01ec7850ea894c8be82c3d264a0d78e1a11eddc6",
+  "bytes": 94736,
+  "triangles": 1680,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "w22-bearing-retainer",
+      "name": "Bearing retainer",
+      "sourcePath": "0.0",
+      "spread": [0, 0, 0],
+      "concept": null,
+      "materials": ["ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

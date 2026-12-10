@@ -1,0 +1,120 @@
+{
+  "id": "jet-pump-w56c",
+  "name": "WEG Jet Pump W56C Type C",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "ac8214657b5ec81c6a9c4385d3aee998e3cf5a2289f6ae92b76985039e2426fb",
+  "bytes": 1909244,
+  "triangles": 70604,
+  "meshes": 24,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Rolled frame and mounting base",
+      "sourcePath": "0.0",
+      "spread": [0, 0.1295, -0.004937],
+      "concept": null,
+      "materials": ["pump-enamel", "stamped-steel", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "front-flange",
+      "name": "C-face drive end",
+      "sourcePath": "0.1",
+      "spread": [-1.296781, -0.198185, -1.72277],
+      "concept": null,
+      "materials": ["cast-aluminum", "satin-aluminum", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rear-cover",
+      "name": "Open rear end shield",
+      "sourcePath": "0.2",
+      "spread": [1.078815, -0.198185, 1.766419],
+      "concept": null,
+      "materials": ["pump-enamel", "stamped-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "stator",
+      "name": "Wound stator",
+      "sourcePath": "0.3",
+      "spread": [-1.859942, 1.906347, -2.260388],
+      "concept": null,
+      "materials": [
+        "magnetic-steel",
+        "sheet-edge",
+        "enamel-wire",
+        "slot-liner"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "rotor",
+      "name": "Cage rotor and keyed shaft",
+      "sourcePath": "0.4",
+      "spread": [2.984411, 1.915785, 1.226172],
+      "concept": null,
+      "materials": [
+        "ground-steel",
+        "stamped-steel",
+        "magnetic-steel",
+        "sheet-edge",
+        "cast-aluminum"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "run-capacitor",
+      "name": "Permanent capacitor",
+      "sourcePath": "0.5",
+      "spread": [-0.483987, -2.861347, 0.530964],
+      "concept": null,
+      "materials": [
+        "stamped-steel",
+        "molded-insulator",
+        "terminal-brass",
+        "cooling-polymer"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "capacitor-cover",
+      "name": "Capacitor cover",
+      "sourcePath": "0.6",
+      "spread": [1.683538, -2.98266, 2.210416],
+      "concept": null,
+      "materials": ["run-cap-case", "pump-enamel", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

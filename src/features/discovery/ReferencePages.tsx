@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GitCompareArrows, X } from 'lucide-react'
+import { GitCompareArrows, Search, X } from 'lucide-react'
 import { controlMessages } from '../../locales/controlMessages'
 import { documentedDifference } from './comparison'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -493,7 +493,7 @@ export function GlossaryPage() {
   return (
     <DiscoveryPage title={t.glossaryTitle} description={t.glossaryHelp}>
       <form
-        className="discovery-actions"
+        className="discovery-actions glossary-search"
         role="search"
         onSubmit={(event) => {
           event.preventDefault()
@@ -510,7 +510,11 @@ export function GlossaryPage() {
             maxLength={100}
           />
         </label>
-        <button className="button discovery-outline" type="submit">
+        <button
+          className="button discovery-outline discovery-control-action"
+          type="submit"
+        >
+          <Search size={16} aria-hidden="true" />
           {t.search}
         </button>
       </form>

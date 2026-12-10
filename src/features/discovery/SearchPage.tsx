@@ -173,7 +173,10 @@ function SearchForm({
           </div>
         )}
       </div>
-      <button className="button button-primary" type="submit">
+      <button
+        className="button discovery-outline discovery-control-action"
+        type="submit"
+      >
         {t.search}
       </button>
     </form>

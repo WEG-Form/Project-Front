@@ -1,0 +1,26 @@
+{
+  "id": "w22-shaft-seal",
+  "name": "Shaft seal",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "0f9064f4da3e43d2bc988222f202b9806ff93fdd1e1686b10a137fe9f57c56a8",
+  "bytes": 90984,
+  "triangles": 1536,
+  "meshes": 2,
+  "components": [
+    {
+      "id": "w22-shaft-seal",
+      "name": "Shaft seal",
+      "sourcePath": "0.0",
+      "spread": [0, 0.00775, 0],
+      "concept": null,
+      "materials": ["graphite-polymer", "ground-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

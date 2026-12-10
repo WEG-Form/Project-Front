@@ -1,5 +1,9 @@
 # Frontend state
 
+- **Configuration sheets and form consistency, 2026-12-10.** Catalog forms share control height, radius, and surface. Configuration documentation displays verified characteristics and dimensions inline. A shared source is shown once when the evidence matches. Part details omit empty optional sections. Verified with 25 Chrome scenarios, 16 unit tests, 12 procedural tests, model reproduction, formatting, lint, and a clean high and critical runtime image scan.
+
+- **Catalog detail and viewer review, 2026-12-10.** Shared product and part rows, matched glossary controls, an inline 3D viewer on catalog records, and uninterrupted library swaps. The 18 new reproducible GLBs use WEG references for component identification and mounting variants. The exterior family studies and the W22 individual parts have illustrative proportions. No manufacturer image or CAD is bundled. Browser evidence is in the ignored workspace logs at `.harness/logs/catalog-review/`.
+
 - **Verification for the expanded library.** All 38 Chrome end-to-end tests passed against the local Compose API and MySQL, along with 16 unit tests and 12 procedural tests. The final runtime image passed the high/critical vulnerability gate. The viewer measures equal margins at 320, 440 and 1440 px, including fullscreen.
 
 - **3D library, 2026-12-09.** The horizontal W60 WPII revision 3 has a three-panel intake grille, formed sheet panels, cast ribs, red lifting eyes and machined surfaces. The 13 selectable parts have bilingual visual identification notes. The exploded view is checked for 78 pairwise separations at the opening camera angle.

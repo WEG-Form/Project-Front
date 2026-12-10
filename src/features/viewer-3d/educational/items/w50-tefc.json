@@ -1,0 +1,78 @@
+{
+  "id": "w50-tefc",
+  "name": "W50 IC411",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "28ea6261922e16036b81fc1fa6d5dcb404f69fe03cc4cdc0f6d4ff6a66ee6c32",
+  "bytes": 647304,
+  "triangles": 19996,
+  "meshes": 6,
+  "components": [
+    {
+      "id": "housing",
+      "name": "Frame",
+      "sourcePath": "0.0",
+      "spread": [0, 0.0827, 0],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "drive-end",
+      "name": "Drive-end shield",
+      "sourcePath": "0.1",
+      "spread": [-1.024883, -0.519055, -1.736558],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "sourcePath": "0.2",
+      "spread": [0.18452, 1.557165, -2.011429],
+      "concept": null,
+      "materials": ["ground-steel", "bearing-steel"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "cooling",
+      "name": "Fan cover",
+      "sourcePath": "0.3",
+      "spread": [0.645158, -0.519055, 1.965016],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "terminal-box",
+      "name": "Terminal box",
+      "sourcePath": "0.4",
+      "spread": [-0.016456, 1.67842, -1.843425],
+      "concept": null,
+      "materials": ["cast-blue"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

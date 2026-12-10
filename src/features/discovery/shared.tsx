@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -9,6 +9,31 @@ import type { CatalogQuery, ClaimRow, EvidenceRow, SourceRow } from './api'
 
 export function useDiscoveryText() {
   return discoveryMessages[usePreferences().locale]
+}
+
+export function CatalogResult({
+  to,
+  name,
+  summary,
+  note,
+}: {
+  to: string
+  name: string
+  summary: string
+  note?: string
+}) {
+  return (
+    <li className="discovery-row">
+      <Link to={to} className="discovery-result-link">
+        <span className="search-result-summary">
+          <strong>{name}</strong>
+          <span className="discovery-meta">{summary}</span>
+          {note && <span className="discovery-meta">{note}</span>}
+        </span>
+        <ArrowRight size={18} aria-hidden="true" />
+      </Link>
+    </li>
+  )
 }
 
 export function DiscoveryPage({
@@ -201,7 +226,18 @@ export function ClaimValue({ claim }: { claim: ClaimRow }) {
   const { locale } = usePreferences()
   const t = useDiscoveryText()
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 8 })
-  if (claim.valueNumber == null) return <>{claim.valueText ?? t.none}</>
+  if (claim.valueNumber == null) {
+    const value = claim.valueText
+    const translation =
+      value && t.catalogValues[claim.code as keyof typeof t.catalogValues]
+    return (
+      <>
+        {(translation && Object.hasOwn(translation, value)
+          ? (translation as Record<string, string>)[value]
+          : value) ?? t.none}
+      </>
+    )
+  }
   const value = number.format(claim.valueNumber)
   const tolerance = [
     claim.toleranceMinus != null && '−' + number.format(claim.toleranceMinus),
@@ -248,9 +284,11 @@ export function InlineGlossary({
 export function ClaimTable({
   claims,
   sources,
+  showRowEvidence = true,
 }: {
   claims: readonly ClaimRow[]
   sources?: readonly SourceRow[]
+  showRowEvidence?: boolean
 }) {
   const t = useDiscoveryText()
   if (claims.length === 0) return <p className="discovery-meta">{t.noClaims}</p>
@@ -267,7 +305,7 @@ export function ClaimTable({
             <th scope="col">{t.characteristic}</th>
             <th scope="col">{t.value}</th>
             <th scope="col">{t.validation}</th>
-            <th scope="col">{t.source}</th>
+            {showRowEvidence && <th scope="col">{t.source}</th>}
           </tr>
         </thead>
         <tbody>
@@ -289,9 +327,11 @@ export function ClaimTable({
               <td>
                 <Validation status={claim.validationStatus} />
               </td>
-              <td>
-                <Evidence entry={claim} sources={sources} />
-              </td>
+              {showRowEvidence && (
+                <td>
+                  <Evidence entry={claim} sources={sources} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

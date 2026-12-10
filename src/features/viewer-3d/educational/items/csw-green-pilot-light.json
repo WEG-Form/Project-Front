@@ -1,0 +1,57 @@
+{
+  "id": "csw-green-pilot-light",
+  "name": "WEG CSW-SD2-FE26-3VF",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "91f2ff83a8715c2ae0d40f425b4df7b7ffd23f3a356fe1157290044543a32f3e",
+  "bytes": 271472,
+  "triangles": 10424,
+  "meshes": 8,
+  "components": [
+    {
+      "id": "pilot-head",
+      "name": "Diffuse green pilot head",
+      "sourcePath": "0.0",
+      "spread": [-0.85084, 0.783301, -1.304892],
+      "concept": null,
+      "materials": ["collar-polymer", "lens-rim", "diffuse-green"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "mounting-flange",
+      "name": "Mounting flange",
+      "sourcePath": "0.1",
+      "spread": [1.076536, 0.726677, 0.602759],
+      "concept": null,
+      "materials": ["module-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "led-block",
+      "name": "Green LED block",
+      "sourcePath": "0.2",
+      "spread": [-0.260875, -1.226857, 0.87396],
+      "concept": null,
+      "materials": [
+        "module-polymer",
+        "collar-polymer",
+        "ground-steel",
+        "diffuse-green"
+      ],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": true
+}

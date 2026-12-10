@@ -38,6 +38,7 @@ const cameraFrustum = { fov: 25, near: 0.02, far: 100 }
 const emptyComponents = new Set<string>()
 
 type SceneProps = {
+  frozen?: boolean
   asset: LocalModel
   selected: string | null
   theme: 'light' | 'dark'
@@ -355,6 +356,7 @@ function MotorShadow({
 }
 
 export default function MotorScene({
+  frozen = false,
   theme,
   command,
   navigation,
@@ -386,7 +388,7 @@ export default function MotorScene({
       shadows={assemblyShadows}
       camera={{ position, ...cameraFrustum }}
       dpr={[1, quality === 'performance' ? 1.2 : 1.5]}
-      frameloop="demand"
+      frameloop={frozen ? 'never' : 'demand'}
       gl={{
         alpha: true,
         antialias: true,

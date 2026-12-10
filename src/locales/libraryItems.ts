@@ -1,17 +1,57 @@
 import type { Locale } from '../app/preferences'
+import {
+  conceptModelIds,
+  isVariantId,
+  variantItem,
+  variantMotorIds,
+  type VariantId,
+} from './catalogVariants'
+import {
+  catalogAssets,
+  catalogItems,
+  type CatalogAssetId,
+} from './catalogLibrary'
 
 export const itemIds = {
-  parts: ['open-ball-bearing', 'six-terminal-block'],
-  products: ['mdw-c16-breaker', 'csw-emergency-button'],
+  motors: ['w12-w63', 'jet-pump-w56c', ...variantMotorIds],
+  parts: [
+    'open-ball-bearing',
+    'six-terminal-block',
+    'w22-cooling-fan',
+    'w22-fan-cover',
+    ...conceptModelIds,
+  ],
+  products: [
+    'mdw-c16-breaker',
+    'csw-emergency-button',
+    'csw-green-pilot-light',
+    'csw-no-contact-block',
+  ],
 } as const
 
 export type ItemId = (typeof itemIds)[keyof typeof itemIds][number]
 
 export function isItemId(id: string | null | undefined): id is ItemId {
-  return !!id && Object.hasOwn(itemSources, id)
+  return (
+    !!id &&
+    (Object.hasOwn(itemSources, id) ||
+      Object.hasOwn(catalogAssets, id) ||
+      isVariantId(id))
+  )
 }
 
-export const itemSources: Record<ItemId, string> = {
+export function isCatalogAsset(id: ItemId): id is CatalogAssetId {
+  return Object.hasOwn(catalogAssets, id)
+}
+
+export function libraryItem(locale: Locale, id: ItemId): LibraryItem {
+  return isVariantId(id) ? variantItem(id, locale) : libraryItems[locale][id]
+}
+
+export const itemSources: Record<
+  Exclude<ItemId, CatalogAssetId | VariantId>,
+  string
+> = {
   'open-ball-bearing':
     'https://cdn.skfmediahub.skf.com/api/public/0901d196802809de/pdf_preview_medium/Rolling_bearings_-_17000_1_EN_pdf_preview_medium.pdf',
   'six-terminal-block':
@@ -22,7 +62,7 @@ export const itemSources: Record<ItemId, string> = {
     'https://www.weg.net/catalog/weg/BR/pt/Automa%C3%A7%C3%A3o-e-Controle-Industrial/Controls/Comando-e-Sinaliza%C3%A7%C3%A3o/Linha-CSW/Bot%C3%B5es/BOTAO-CSW-BESG-WH-Emerg%C3%AAncia-com-trava-Gira-solta-Vermelho/p/12882447',
 }
 
-type Item = {
+export type LibraryItem = {
   name: string
   identify: string
   description: string
@@ -39,6 +79,17 @@ export const libraryLabels = {
     item: 'Item',
     identify: 'Como identificar',
     assembly: 'Conjunto',
+    openModel: 'Examinar em 3D',
+    catalogRecord: 'Ver ficha do catálogo',
+    retry: 'Tentar novamente',
+    visualInspection: 'Visualização 3D e referência',
+    familyStudy:
+      'Modelo educativo da família. A forma da versão comercial e suas medidas dependem da configuração.',
+    educationalStudy:
+      'Modelo educativo para identificação visual, com proporções ilustrativas.',
+    showPreview: 'Abrir visualização nesta página',
+    hidePreview: 'Fechar visualização',
+    visualSource: 'Referência visual da WEG',
   },
   'en-US': {
     categories: 'Item type',
@@ -48,11 +99,26 @@ export const libraryLabels = {
     item: 'Item',
     identify: 'How to identify it',
     assembly: 'Assembly',
+    openModel: 'Inspect in 3D',
+    catalogRecord: 'View catalog record',
+    retry: 'Try again',
+    visualInspection: '3D view and reference',
+    familyStudy:
+      'Educational family model. The commercial shape and dimensions depend on the configuration.',
+    educationalStudy:
+      'Educational model for visual identification, with illustrative proportions.',
+    showPreview: 'Open viewer on this page',
+    hidePreview: 'Close viewer',
+    visualSource: 'WEG visual reference',
   },
 }
 
-export const libraryItems: Record<Locale, Record<ItemId, Item>> = {
+const libraryItems: Record<
+  Locale,
+  Record<Exclude<ItemId, VariantId>, LibraryItem>
+> = {
   'pt-BR': {
+    ...catalogItems['pt-BR'],
     'open-ball-bearing': {
       name: 'Rolamento rígido de esferas',
       identify:
@@ -143,6 +209,7 @@ export const libraryItems: Record<Locale, Record<ItemId, Item>> = {
     },
   },
   'en-US': {
+    ...catalogItems['en-US'],
     'open-ball-bearing': {
       name: 'Deep groove ball bearing',
       identify:

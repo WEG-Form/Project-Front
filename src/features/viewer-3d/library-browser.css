@@ -4,6 +4,57 @@
   flex-wrap: wrap;
   gap: 0.5rem 1.2rem;
 }
+.cad-swap,
+.cad-swap-content {
+  position: relative;
+  min-width: 0;
+}
+.cad-swap-pane[data-staging='true'] {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+.cad-swap-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--surface) 83%, transparent);
+  color: var(--foreground);
+  font-weight: 650;
+  border-radius: var(--radius-control);
+}
+.cad-swap[data-retained='true'] .cad-swap-progress {
+  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--surface) 48%, transparent);
+}
+.cad-swap-progress svg {
+  color: var(--primary);
+  animation: cad-swap-spin 0.85s linear infinite;
+}
+.cad-swap-content:empty {
+  min-height: 15rem;
+}
+.cad-swap-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+@keyframes cad-swap-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cad-swap-progress svg {
+    animation: none;
+  }
+}
 .library-categories {
   display: inline-flex;
   max-width: 100%;

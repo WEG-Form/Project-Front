@@ -3,6 +3,8 @@
   padding-inline: 0.55rem;
 }
 .discovery-page {
+  --discovery-control-size: 2.85rem;
+  --discovery-control-radius: 0.7rem;
   padding-bottom: clamp(2rem, 6vw, 5rem);
 }
 .primary-nav-short {
@@ -79,10 +81,10 @@
 .discovery-search-form input {
   width: 100%;
   min-width: 0;
-  min-height: 2.85rem;
+  min-height: var(--discovery-control-size);
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--discovery-control-radius);
   color: var(--foreground);
   background: var(--surface);
   font: inherit;
@@ -170,7 +172,7 @@
 }
 .discovery-result-link {
   min-height: 3.5rem;
-  padding-block: 0.75rem;
+  padding: 0.75rem 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -179,10 +181,42 @@
 .discovery-result-link:hover {
   background: var(--hover);
 }
+.discovery-result-link:focus-visible {
+  outline-offset: -2px;
+}
 .discovery-result-link svg,
 .discovery-evidence svg {
   flex-shrink: 0;
   color: var(--primary);
+}
+.discovery-page .discovery-control-action {
+  min-height: var(--discovery-control-size);
+  padding: 0.6rem 1rem;
+  border-radius: var(--discovery-control-radius);
+  flex-shrink: 0;
+  transform: none;
+}
+.discovery-page .discovery-control-action:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+.glossary-search {
+  display: grid;
+  grid-template-columns: minmax(0, min(21rem, 100%)) auto;
+  justify-content: start;
+}
+.glossary-search input {
+  width: 100%;
+}
+.catalog-model-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+.catalog-model-preview .viewer-layout {
+  margin-top: 0.75rem;
 }
 .discovery-state {
   padding: 1rem 0;
@@ -282,9 +316,8 @@
   transform: translateY(-50%);
   pointer-events: none;
 }
-.discovery-search-form input {
-  min-height: 3.15rem;
-  padding-left: 2.55rem;
+.discovery-search-form .search-field-input input {
+  padding-inline-start: 2.55rem;
 }
 .search-suggestions {
   position: absolute;

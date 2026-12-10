@@ -1,0 +1,26 @@
+{
+  "id": "w22-cooling-fan",
+  "name": "WEG W22 FAN-E63",
+  "classification": "EDUCATIONAL",
+  "revision": "1",
+  "glbSha256": "70fabb60bcc7a69fb5666067945477a259192497e43d4a847fb59e1457ffda80",
+  "bytes": 97444,
+  "triangles": 3864,
+  "meshes": 1,
+  "components": [
+    {
+      "id": "fan-wheel",
+      "name": "Cooling fan wheel",
+      "sourcePath": "0.0",
+      "spread": [0, 0, -0.008012],
+      "concept": null,
+      "materials": ["fan-polymer"],
+      "originalTransform": {
+        "position": [0, 0, 0],
+        "quaternion": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
+  "canExplode": false
+}

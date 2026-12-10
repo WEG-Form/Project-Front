@@ -1,19 +1,21 @@
-import { Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { LoaderCircle, Upload } from 'lucide-react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
 import {
   isItemId,
   itemIds,
-  libraryItems,
+  libraryItem,
   libraryLabels,
   type ItemId,
 } from '../../locales/libraryItems'
+import { variantMotorIds } from '../../locales/catalogVariants'
 import { motorTypeMessages } from '../../locales/motorTypeMessages'
 import { w22ModelId } from '../../locales/w22Messages'
 import { w60ModelId } from '../../locales/w60Messages'
 import { LoadedViewer } from './MotorViewer'
+import { loadLibraryModel } from './libraryModel'
 import type { LocalModel } from './model'
 import './library-browser.css'
 
@@ -24,41 +26,15 @@ type Selection =
   | typeof localSelection
   | ItemId
 
-const categories = { motors: [w22ModelId, w60ModelId], ...itemIds } as const
+const categories = {
+  ...itemIds,
+  motors: [w22ModelId, w60ModelId, ...itemIds.motors],
+} as const
 
-async function loadAsset(selection: Exclude<Selection, typeof localSelection>) {
-  if (isItemId(selection)) {
-    const { educationalItem } = await import('./educational/itemAsset')
-    return educationalItem(selection)
-  }
-  if (selection === w60ModelId) {
-    const { educationalW60 } = await import('./educational/w60Asset')
-    return educationalW60()
-  }
-  const { educationalW22 } = await import('./educational/w22Asset')
-  return educationalW22()
-}
-
-async function readBounded(response: Response, limit: number) {
-  if (!response.ok || !response.body)
-    throw new Error('CAD resource unavailable')
-  const reader = response.body.getReader()
-  const bytes = new Uint8Array(limit)
-  let used = 0
-  try {
-    for (;;) {
-      const chunk = await reader.read()
-      if (chunk.done)
-        return used === limit ? bytes.buffer : bytes.buffer.slice(0, used)
-      if (chunk.value.byteLength > limit - used)
-        throw new Error('CAD response exceeds limit')
-      bytes.set(chunk.value, used)
-      used += chunk.value.byteLength
-    }
-  } finally {
-    await reader.cancel().catch(() => undefined)
-    reader.releaseLock()
-  }
+type ModelSlot = {
+  id: Selection
+  model: LocalModel
+  dispose: () => void
 }
 
 export function CadLibrary({
@@ -70,12 +46,13 @@ export function CadLibrary({
   const types = motorTypeMessages[locale]
   const library = libraryLabels[locale]
   const [params, setParams] = useSearchParams()
-  const [loaded, setLoaded] = useState<{
-    id: Selection
-    signal: AbortSignal
-    value: LocalModel | null
-  }>()
-  const [asset, setAsset] = useState<LocalModel | null>(null)
+  const [visible, setVisible] = useState<ModelSlot>()
+  const [candidate, setCandidate] = useState<ModelSlot>()
+  const [local, setLocal] = useState<ModelSlot>()
+  const [failedSelection, setFailedSelection] = useState<Selection>()
+  const [attempt, retry] = useState(0)
+  const allocated = useRef(new Set<ModelSlot>())
+  const asset = local?.model
   const requested = params.get('item')
   const selection: Selection =
     (requested === localSelection && asset !== null) ||
@@ -83,15 +60,11 @@ export function CadLibrary({
     isItemId(requested)
       ? requested
       : w22ModelId
-  const category = isItemId(selection)
-    ? itemIds.parts.some((id) => id === selection)
-      ? 'parts'
-      : 'products'
-    : 'motors'
-  const educational =
-    loaded?.id === selection && !loaded.signal.aborted
-      ? loaded.value
-      : undefined
+  const category = itemIds.parts.some((id) => id === selection)
+    ? 'parts'
+    : itemIds.products.some((id) => id === selection)
+      ? 'products'
+      : 'motors'
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const currentRequest = useRef(0)
 
@@ -99,33 +72,36 @@ export function CadLibrary({
     currentRequest.current += 1
     setStatus('idle')
     if (id === selection) return
+    setFailedSelection(undefined)
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous)
         if (id === w22ModelId) next.delete('item')
         else next.set('item', id)
+        next.delete('part')
         return next
       },
       { preventScrollReset: true },
     )
   }
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const owned = allocated.current
+    return () => {
       currentRequest.current += 1
-    },
-    [],
-  )
+      for (const slot of owned) slot.dispose()
+      owned.clear()
+    }
+  }, [])
 
-  useEffect(
-    () => () => {
-      if (asset)
-        void import('./localModel').then(({ disposeModel }) =>
-          disposeModel(asset.root),
-        )
-    },
-    [asset],
-  )
+  useEffect(() => {
+    const owned = allocated.current
+    for (const slot of owned) {
+      if (slot === visible || slot === candidate || slot === local) continue
+      slot.dispose()
+      owned.delete(slot)
+    }
+  }, [visible, candidate, local])
 
   async function open(file: File) {
     const request = ++currentRequest.current
@@ -137,54 +113,66 @@ export function CadLibrary({
         disposeModel(next.root)
         return
       }
-      setAsset(next)
+      const slot = {
+        id: localSelection,
+        model: next,
+        dispose: () => disposeModel(next.root),
+      } as const
+      allocated.current.add(slot)
+      setLocal(slot)
       choose(localSelection)
     } catch {
       if (currentRequest.current === request) setStatus('error')
     }
   }
 
+  const shown =
+    visible?.id === selection &&
+    (selection !== localSelection || visible === local)
+  const alreadyVisible = useEffectEvent((id: Selection) => visible?.id === id)
   useEffect(() => {
     currentRequest.current += 1
     setStatus('idle')
-    if (selection === localSelection) return
+    setFailedSelection(undefined)
+    setCandidate(undefined)
+    if (selection === localSelection || alreadyVisible(selection)) return
+
     const controller = new AbortController()
-    let release: (() => void) | undefined
-    void (async () => {
-      try {
-        const [{ openEducationalModel, disposeModel }, { entry, url }] =
-          await Promise.all([import('./localModel'), loadAsset(selection)])
-        const response = await fetch(url, {
-          credentials: 'same-origin',
-          redirect: 'error',
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(20000),
-          ]),
-        })
-        const model = await openEducationalModel(
-          await readBounded(response, entry.bytes),
-          entry,
-        )
+    loadLibraryModel(selection, controller.signal).then(
+      (loaded) => {
         if (controller.signal.aborted) {
-          disposeModel(model.root)
+          loaded.dispose()
           return
         }
-        release = () => disposeModel(model.root)
-        setLoaded({ id: selection, signal: controller.signal, value: model })
-      } catch {
-        if (!controller.signal.aborted)
-          setLoaded({ id: selection, signal: controller.signal, value: null })
-      }
-    })()
-    return () => {
-      controller.abort()
-      release?.()
-    }
-  }, [selection])
+        const slot = { id: selection, ...loaded }
+        allocated.current.add(slot)
+        setCandidate(slot)
+      },
+      () => {
+        if (!controller.signal.aborted) setFailedSelection(selection)
+      },
+    )
+    return () => controller.abort()
+  }, [selection, attempt])
 
-  const showLocal = selection === localSelection && asset !== null
-  const model = showLocal ? asset : educational
+  const failed = failedSelection === selection
+  const pending =
+    !shown && !failed
+      ? selection === localSelection
+        ? local
+        : candidate?.id === selection
+          ? candidate
+          : undefined
+      : undefined
+  const busy = status === 'loading' || (!shown && !failed)
+  const displayed = visible?.id ?? selection
+  const slots = visible
+    ? pending
+      ? [visible, pending]
+      : [visible]
+    : pending
+      ? [pending]
+      : []
 
   return (
     <section
@@ -227,14 +215,36 @@ export function CadLibrary({
                 onChange={(event) => choose(event.target.value as Selection)}
               >
                 {category === 'motors' ? (
-                  <optgroup label={types.induction}>
-                    <option value={w22ModelId}>{types.w22}</option>
-                    <option value={w60ModelId}>{types.w60}</option>
-                  </optgroup>
+                  <>
+                    <optgroup label={types.induction}>
+                      <option value={w22ModelId}>{types.w22}</option>
+                      <option value={w60ModelId}>{types.w60}</option>
+                      <option value="w12-w63">
+                        {libraryItem(locale, 'w12-w63').name}
+                      </option>
+                      {variantMotorIds
+                        .filter((id) => id !== 'w23-sync-b3')
+                        .map((id) => (
+                          <option key={id} value={id}>
+                            {libraryItem(locale, id).name}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label={types.synchronous}>
+                      <option value="w23-sync-b3">
+                        {libraryItem(locale, 'w23-sync-b3').name}
+                      </option>
+                    </optgroup>
+                    <optgroup label={types.singlePhase}>
+                      <option value="jet-pump-w56c">
+                        {libraryItem(locale, 'jet-pump-w56c').name}
+                      </option>
+                    </optgroup>
+                  </>
                 ) : (
                   itemIds[category].map((id) => (
                     <option key={id} value={id}>
-                      {libraryItems[locale][id].name}
+                      {libraryItem(locale, id).name}
                     </option>
                   ))
                 )}
@@ -265,22 +275,62 @@ export function CadLibrary({
           </span>
         </div>
       </header>
-      {status === 'loading' && <p role="status">{t.loading}</p>}
       {status === 'error' && (
         <p className="asset-error" role="alert">
           {t.fileError}
         </p>
       )}
-      {!showLocal && educational === null && (
-        <p className="asset-error" role="alert">
-          {t.cadAssetError}
-        </p>
+      {failed && (
+        <div className="cad-swap-error" role="alert">
+          <p>{t.cadAssetError}</p>
+          <button
+            type="button"
+            className="button discovery-outline"
+            onClick={() => {
+              setFailedSelection(undefined)
+              retry((value) => value + 1)
+            }}
+          >
+            {library.retry}
+          </button>
+        </div>
       )}
-      {!showLocal && educational === undefined && (
-        <p role="status">{t.loading}</p>
-      )}
-      {model && <LoadedViewer key={model.root.uuid} asset={model} />}
-      {(selection === w22ModelId || showLocal) && motorReferences}
+      <div
+        className="cad-swap"
+        data-busy={busy}
+        data-retained={Boolean(visible)}
+      >
+        <div className="cad-swap-content" inert={busy} aria-busy={busy}>
+          {slots.map((slot) => (
+            <div
+              className="cad-swap-pane"
+              data-staging={Boolean(visible && slot !== visible)}
+              key={slot.model.root.uuid}
+            >
+              <LoadedViewer
+                asset={slot.model}
+                initialPart={
+                  slot.model.components.find(
+                    ({ id }) => id === params.get('part'),
+                  )?.id
+                }
+                frozen={slot === visible && busy}
+                onSettled={
+                  slot === pending ? () => setVisible(slot) : undefined
+                }
+              />
+            </div>
+          ))}
+        </div>
+        {busy && (
+          <div className="cad-swap-progress" role="status">
+            <LoaderCircle aria-hidden="true" size={24} />
+            <span>{t.loading}</span>
+          </div>
+        )}
+      </div>
+      {(displayed === w22ModelId || displayed === localSelection) &&
+        motorReferences}
     </section>
   )
 }
